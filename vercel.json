@@ -2,10 +2,10 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{*.html,*.css,*.js,data/**}"
+      "includeFiles": "**"
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.js?__path=/$1" }
+    { "source": "/(.*)", "destination": "/api/index.js?__path=$1" }
   ]
 }

@@ -1397,7 +1397,8 @@ function serveStatic(req, res, url) {
     return;
   }
 
-  const filePath = path.join(ROOT, fileName);
+  const rootPath = path.join(ROOT, fileName);
+  const filePath = fs.existsSync(rootPath) ? rootPath : path.join(process.cwd(), fileName);
   fs.stat(filePath, (statError, stats) => {
     if (statError || !stats.isFile()) {
       sendText(res, 404, 'Not found');
@@ -1435,8 +1436,8 @@ function handleRequest(req, res) {
   try {
     url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     if (url.searchParams.has('__path')) {
-      const rawPath = url.searchParams.get('__path') || '/';
-      url.pathname = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+      const rawPath = (url.searchParams.get('__path') || '').replace(/^\/+/, '');
+      url.pathname = `/${rawPath}`;
       url.searchParams.delete('__path');
     } else if (url.pathname === '/api/index.js' || url.pathname === '/api/index') {
       url.pathname = '/';
