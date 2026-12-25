@@ -1638,3 +1638,58 @@
     });
   });
 })();
+
+/* ---------- Mode Combination Dropdown (Cheapest first + Road Info) ---------- */
+(function initModeComboSelector() {
+  const comboSelect = document.getElementById('modeComboSelect');
+  if (!comboSelect) return;
+
+  function updateCheapestAndFilter() {
+    const cards = Array.from(document.querySelectorAll('.option-card'));
+    if (!cards.length) return;
+
+    let cheapestCard = cards[0];
+    let minCost = Infinity;
+
+    cards.forEach((card) => {
+      const text = card.textContent || '';
+      const match = text.match(/₹\s*(\d+)/);
+      const cost = match ? parseInt(match[1], 10) : Infinity;
+      if (cost < minCost) {
+        minCost = cost;
+        cheapestCard = card;
+      }
+    });
+
+    const cheapestOpt = comboSelect.querySelector('option[value="cheapest"]');
+    if (cheapestOpt && minCost < Infinity) {
+      const titleEl = cheapestCard.querySelector('h3, .option-title, strong');
+      const label = titleEl ? titleEl.textContent.trim() : 'Best value';
+      cheapestOpt.textContent = `Cheapest: ${label} (₹${minCost})`;
+    }
+
+    const choice = comboSelect.value;
+    if (choice === 'cheapest') {
+      cheapestCard.click();
+    } else {
+      const matchCard = cards.find((c) => {
+        const t = (c.textContent || '').toLowerCase();
+        if (choice === 'local') return t.includes('toto') || t.includes('rickshaw');
+        if (choice === 'auto+bus') return t.includes('auto') || t.includes('bus');
+        if (choice === 'auto+metro') return t.includes('auto') && t.includes('metro');
+        if (choice === 'bus+metro') return t.includes('bus') && t.includes('metro');
+        if (choice === 'ferry+bus') return t.includes('ferry');
+        if (choice === 'metro') return t.includes('metro');
+        return false;
+      });
+      if (matchCard) matchCard.click();
+    }
+  }
+
+  comboSelect.addEventListener('change', updateCheapestAndFilter);
+  const observer = new MutationObserver(() => updateCheapestAndFilter());
+  const optionsContainer = document.getElementById('optionsList') || document.querySelector('.options-grid');
+  if (optionsContainer) {
+    observer.observe(optionsContainer, { childList: true });
+  }
+})();
