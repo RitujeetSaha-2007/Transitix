@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#251c17">
+  <meta name="description" content="TRANSITX pathpilot — Choose your portal">
+  <title>TRANSITX · Welcome</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23D97757'/%3E%3Cpath d='M20 4 3 10.6l8 2.1 1.6 7.3L20 4Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to role selection</a>
+
+  <main class="page" id="main">
+    <section class="welcome-screen" id="main" role="main" aria-label="TRANSITX welcome and role selection">
+      <div class="welcome-inner">
+        <div class="welcome-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="none">
+            <path d="M21 3 2.8 10.4l9.1 2.4L14.6 22 21 3Z" fill="currentColor"/>
+            <path d="m11.9 12.8 4.6-4.7" stroke="#3a2317" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="welcome-brand">
+          <h1 class="welcome-title">TRANSITX</h1>
+          <span class="welcome-pill">pathpilot</span>
+        </div>
+        <h2 class="welcome-heading">Welcome Back</h2>
+        <p class="welcome-subtitle">Choose how you want to continue.</p>
+
+        <div class="role-cards">
+          <a class="role-card user-card" href="/user" aria-label="Continue as User — open the commuter journey portal">
+            <span class="role-icon">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <div class="role-info">
+              <h3 class="role-heading">USER LOGIN</h3>
+              <p class="role-description">Access your regular commuter application.</p>
+            </div>
+            <span class="role-action">Continue as User &rarr;</span>
+          </a>
+
+          <a class="role-card admin-card" href="/admin" aria-label="Continue as Admin — open the administration interface">
+            <span class="role-icon">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l5 7L7 10l5 7L7 17z"/>
+                <path d="M12 10v10"/>
+              </svg>
+            </span>
+            <div class="role-info">
+              <h3 class="role-heading">ADMIN LOGIN</h3>
+              <p class="role-description">Access the administration interface.</p>
+            </div>
+            <span class="role-action">Continue as Admin &rarr;</span>
+          </a>
+        </div>
+
+        <p class="welcome-footer">
+          Hackathon demo &middot; Commuters submit reports; admins verify before posting.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>TRANSITX pathpilot</p>
+  </footer>
+</body>
+</html>

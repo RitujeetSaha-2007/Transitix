@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#251c17">
+  <meta name="description" content="TRANSITX pathpilot — Smarter journeys across Kolkata">
+  <title>TRANSITX · pathpilot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23D97757'/%3E%3Cpath d='M20 4 3 10.6l8 2.1 1.6 7.3L20 4Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to welcome page</a>
+
+  <main class="page" id="main">
+    <section class="splash-screen" id="splashScreen" role="status" aria-live="polite">
+      <div class="splash-inner">
+        <div class="splash-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="72" height="72" fill="none">
+            <path d="M21 3 2.8 10.4l9.1 2.4L14.6 22 21 3Z" fill="currentColor"/>
+            <path d="m11.9 12.8 4.6-4.7" stroke="#3a2317" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="splash-brand">
+          <h1 class="splash-title">TRANSITX</h1>
+          <span class="splash-pill">pathpilot</span>
+        </div>
+        <div class="splash-loader" aria-hidden="true">
+          <div class="splash-spinner"></div>
+        </div>
+        <p class="splash-subtitle">Smarter journeys across Kolkata.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Hackathon demo · TRANSITX pathpilot</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SPLASH_SEEN_KEY = 'transitx_splash_shown_v1';
+      const SPLASH_MIN_MS = 1800;
+
+      function goToWelcome() {
+        window.location.href = '/welcome';
+      }
+
+      function showSplash() {
+        const splash = document.getElementById('splashScreen');
+        if (!splash) return;
+        splash.classList.remove('hidden');
+      }
+
+      function hideSplash() {
+        const splash = document.getElementById('splashScreen');
+        if (!splash) return;
+        splash.classList.add('hidden');
+        setTimeout(goToWelcome, 300);
+      }
+
+      // If splash was already shown in this session, skip straight to welcome.
+      if (sessionStorage.getItem(SPLASH_SEEN_KEY)) {
+        showSplash();
+        setTimeout(hideSplash, 120);
+        return;
+      }
+
+      const started = Date.now();
+      showSplash();
+
+      // Ensure splash stays visible at least SPLASH_MIN_MS before transitioning.
+      setTimeout(() => {
+        const elapsed = Date.now() - started;
+        const remaining = Math.max(0, SPLASH_MIN_MS - elapsed);
+        sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+        setTimeout(hideSplash, remaining);
+      }, SPLASH_MIN_MS);
+    })();
+  </script>
+</body>
+</html>

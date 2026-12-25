@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#251c17">
+  <meta name="description" content="TRANSITX pathpilot — choose your portal">
+  <title>TRANSITX · Choose Portal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23D97757'/%3E%3Cpath d='M20 4 3 10.6l8 2.1 1.6 7.3L20 4Z' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --muted: #888078;
+      --amber: #D97757;
+      --amber-bg: rgba(217, 119, 87, 0.15);
+      --card: #241c17;
+      --border: #3a2317;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--card); color: #fff; min-height: 100vh; }
+    a.skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+    header { padding: 2rem 1rem; text-align: center; }
+    .brand-mark svg { width: 48px; height: 48px; }
+    .brand-line h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -.03em; margin: .5rem 0 0; }
+    .brand-line .brand-pill { display: inline-block; font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing:.1em; color: var(--amber); background: var(--amber-bg); padding: .2rem .6rem; border-radius: 100px; margin-left: .5rem; }
+    .hero-subtitle { text-align: center; font-size: 1.2rem; color: var(--muted); margin: 1rem 0 3rem; }
+    .portal-choices { display: grid; gap: 1.5rem; max-width: 600px; margin: 0 auto; }
+    .portal-btn { 
+      padding: 1.5rem 2rem; 
+      font-size: 1.1rem; 
+      font-weight: 600; 
+      border: none; 
+      border-radius: .5rem; 
+      cursor: pointer; 
+      transition: transform .15s, box-shadow .15s; 
+      background: var(--card); 
+      color: #fff; 
+      border: 2px solid var(--border); 
+      min-width: 280px; 
+    }
+    .portal-btn:hover { border-color: var(--amber); background: var(--amber-bg); }
+    .portal-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+    .portal-btn:active { transform: scale(0.98); }
+    .portal-icon { width: 28px; height: 28px; margin-right: .75rem; flex-shrink: 0; }
+    .portal-label { font-weight: 600; }
+    .portal-desc { color: var(--muted); font-size: .9rem; margin-left: .5rem; }
+    .site-footer { padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to portal choices</a>
+
+  <main class="page" id="main">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none">
+            <path d="M21 3 2.8 10.4l9.1 2.4L14.6 22 21 3Z" fill="currentColor"/>
+            <path d="m11.9 12.8 4.6-4.7" stroke="#3a2317" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-line">
+            <h1>TRANSITX</h1>
+            <span class="brand-pill">pathpilot</span>
+          </div>
+          <p>Smarter journeys across Kolkata.</p>
+        </div>
+      </div>
+      <p class="hero-subtitle">Choose how you want to explore Kolkata's routes.</p>
+    </header>
+
+    <div class="portal-choices">
+      <button class="portal-btn user-btn" aria-label="Enter user/commuter portal" onclick="document.location='/'" tabindex="0">
+        <svg class="portal-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>
+        </svg>
+        <span class="portal-label">User portal</span>
+        <span class="portal-desc">Plan journeys, view alerts, submit reports</span>
+      </button>
+
+      <button class="portal-btn admin-btn" aria-label="Enter admin portal" onclick="document.location='/admin'" tabindex="0">
+        <svg class="portal-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span class="portal-label">Admin portal</span>
+        <span class="portal-dispatch">Verify reports, publish alerts, edit routes</span>
+      </button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Hackathon demo · TRANSITX pathpilot</p>
+  </footer>
+</body>
+</html>

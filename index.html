@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#251c17">
+  <meta name="description" content="TRANSITX pathpilot — a mobile-friendly journey planner demo for Kolkata with routes, travel legs, sample disruption alerts and admin-verified commuter reports.">
+  <title>TRANSITX · Smarter journeys across Kolkata</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23D97757'/%3E%3Cpath d='M20 4 3 10.6l8 2.1 1.6 7.3L20 4Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to journey planner</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <path d="M21 3 2.8 10.4l9.1 2.4L14.6 22 21 3Z" fill="currentColor"/>
+            <path d="m11.9 12.8 4.6-4.7" stroke="#3a2317" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-line">
+            <h1>TRANSITX</h1>
+            <span class="brand-pill">pathpilot</span>
+          </div>
+          <p>Smarter journeys across Kolkata.</p>
+        </div>
+      </div>
+
+      <div class="header-badges" aria-label="Portal links and prototype details">
+        <span class="header-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>
+          </svg>
+          Metro · Car · Bike · Walk
+        </span>
+        <span class="header-pill header-pill-muted">Commuter portal</span>
+        <a class="portal-link" href="/admin" data-portal-link>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          Admin portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="main">
+    <div class="dashboard" id="dashboard" data-state="loading">
+      <aside class="sidebar" aria-label="Journey planner">
+        <section class="card planner-card" aria-labelledby="plannerTitle">
+          <div class="card-heading-row">
+            <div>
+              <p class="eyebrow">Plan a journey</p>
+              <h2 id="plannerTitle">Where are you headed?</h2>
+            </div>
+            <span class="pill soft-pill">Demo</span>
+          </div>
+
+          <form id="journeyForm" novalidate>
+            <div class="planner-fields">
+              <div class="field-group">
+                <label class="field-label" for="startSelect">
+                  <span class="dot dot-start" aria-hidden="true"></span>Start location
+                </label>
+                <div class="select-wrap">
+                  <svg class="select-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
+                    <circle cx="12" cy="10" r="2.4"/>
+                  </svg>
+                  <select id="startSelect" name="from">
+                    <option value="howrah">Howrah Junction (Howrah West Bank)</option>
+                    <option value="sealdah">Sealdah Station (Central Kolkata)</option>
+                    <option value="esplanade">Esplanade (Central Kolkata)</option>
+                    <option value="park-street">Park Street (Central Kolkata)</option>
+                    <option value="saltlake">Salt Lake Sector V (Bidhannagar)</option>
+                    <option value="airport">Airport (Dum Dum)</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="destSelect">
+                  <span class="dot dot-end" aria-hidden="true"></span>Destination
+                </label>
+                <div class="select-wrap">
+                  <svg class="select-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
+                    <circle cx="12" cy="10" r="2.4"/>
+                  </svg>
+                  <select id="destSelect" name="to">
+                    <option value="park-street">Park Street (Central Kolkata)</option>
+                    <option value="saltlake">Salt Lake Sector V (Bidhannagar)</option>
+                    <option value="airport">Airport (Dum Dum)</option>
+                    <option value="howrah">Howrah Junction (Howrah West Bank)</option>
+                    <option value="sealdah">Sealdah Station (Central Kolkata)</option>
+                    <option value="esplanade">Esplanade (Central Kolkata)</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </div>
+              </div>
+
+              <button type="button" class="swap-btn" id="swapBtn" aria-label="Swap start and destination" title="Swap start and destination">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 4 3 8l4 4"/>
+                  <path d="M3 8h14"/>
+                  <path d="m17 20 4-4-4-4"/>
+                  <path d="M21 16H7"/>
+                </svg>
+              </button>
+            </div>
+
+            <button type="submit" class="btn-primary plan-btn" id="planBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 3 2.8 10.4l9.1 2.4L14.6 22 21 3Z"/>
+                <path d="m11.9 12.8 4.6-4.7"/>
+              </svg>
+              <span id="planBtnLabel">Show my route</span>
+            </button>
+          </form>
+
+          <p class="planner-hint">All 30 journeys across six Kolkata locations are ready for this hackathon demo. Pick a quick route below, or choose any two places and press <strong>Show my route</strong>.</p>
+
+          <div class="quick-corridors" aria-label="Quick corridors">
+            <span class="quick-label">Quick corridors</span>
+            <div class="corridor-chips" id="corridorChips">
+              <button type="button" class="corridor-chip is-active" data-corridor="howrah-park-street" data-from="howrah" data-to="park-street">Howrah → Park Street</button>
+              <button type="button" class="corridor-chip" data-corridor="park-street-sealdah" data-from="park-street" data-to="sealdah">Park Street → Sealdah</button>
+              <button type="button" class="corridor-chip" data-corridor="sealdah-saltlake" data-from="sealdah" data-to="saltlake">Sealdah → Salt Lake Sec V</button>
+              <button type="button" class="corridor-chip" data-corridor="saltlake-airport" data-from="saltlake" data-to="airport">Salt Lake → Airport</button>
+              <button type="button" class="corridor-chip" data-corridor="airport-esplanade" data-from="airport" data-to="esplanade">Airport → Esplanade</button>
+              <button type="button" class="corridor-chip" data-corridor="esplanade-howrah" data-from="esplanade" data-to="howrah">Esplanade → Howrah</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card options-card result-dependent hidden" id="optionsCard" aria-labelledby="optionsTitle">
+          <div class="card-heading-row">
+            <div>
+              <p class="eyebrow">Compare</p>
+              <h2 id="optionsTitle">Combined &amp; single-mode options</h2>
+            </div>
+            <span class="pill soft-pill">Sample data</span>
+          </div>
+          <p class="section-label">Combined (multimodal)</p>
+          <div class="options-list" id="optionsList"></div>
+        </section>
+
+        <section class="card weather-card result-dependent hidden" id="weatherCard" aria-labelledby="weatherTitle">
+          <div class="weather-head">
+            <div class="heading-with-icon">
+              <div class="icon-tile icon-tile-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 16a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 9.5a3.5 3.5 0 0 1 .5 6.95"/>
+                  <path d="M8 19.5 7 22"/>
+                  <path d="m12 19.5-1 2.5"/>
+                  <path d="m16 19.5-1 2.5"/>
+                </svg>
+              </div>
+              <div>
+                <h2 id="weatherTitle">Kolkata Weather</h2>
+                <p id="weatherCondition">Light Monsoon Showers</p>
+              </div>
+            </div>
+            <span class="pill soft-pill" id="weatherSample">Sample data</span>
+          </div>
+          <div class="weather-main">
+            <div>
+              <p class="weather-temp" id="weatherTemp">29°C</p>
+              <p class="weather-feels">Feels like <span id="weatherFeels">33°C</span></p>
+            </div>
+            <div class="weather-side">
+              <p class="weather-humidity">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3Z"/>
+                </svg>
+                <span id="weatherHumidity">Humidity 84%</span>
+              </p>
+              <p class="weather-note" id="weatherNote">Passing showers expected along central corridor</p>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="results" aria-label="Journey results">
+        <div class="state-card loading-card" id="loadingState" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="loading-copy">
+            <p class="eyebrow">Please wait</p>
+            <h2>Loading your journey…</h2>
+            <p>Fetching the best route, timings and sample alerts for your trip.</p>
+          </div>
+          <div class="skeleton-lines" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="state-card error-card hidden" id="errorState" role="alert">
+          <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 9v4"/>
+              <path d="M12 17h.01"/>
+              <path d="M10.3 3.9 2.4 17.1A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+            </svg>
+          </div>
+          <div class="error-copy">
+            <p class="eyebrow">Something went wrong</p>
+            <h2 id="errorTitle">We couldn't load this journey</h2>
+            <p id="errorMessage">Check your connection and try again.</p>
+            <div class="error-actions">
+              <button type="button" class="btn-primary" id="retryBtn">Try again</button>
+              <button type="button" class="btn-ghost" id="demoResetBtn">Load demo journey</button>
+            </div>
+          </div>
+        </div>
+
+        <article class="card summary-card result-dependent hidden" id="summaryCard" aria-labelledby="summaryRoute">
+          <div class="summary-top">
+            <div class="summary-title-wrap">
+              <p class="summary-route-label" id="summaryRouteLabel">Howrah Junction → Park Street</p>
+              <h2 id="summaryRoute">Metro (Green + Blue Line)</h2>
+            </div>
+            <div class="summary-badges">
+              <span class="pill rating-pill" id="summaryRating">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                <span>4.7/5</span>
+              </span>
+              <span class="pill category-pill" id="summaryCategory">Rail / Dedicated</span>
+              <span class="pill soft-pill">Sample data</span>
+            </div>
+          </div>
+
+          <div class="summary-timing">
+            <div class="time-primary">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3.2 2"/>
+              </svg>
+              <span class="time-number" id="totalMinutes">22</span>
+              <span class="time-unit">min</span>
+            </div>
+            <span class="est-label">est. total</span>
+            <span class="pill cost-pill" id="totalCost">₹25 est.</span>
+          </div>
+
+          <p class="summary-description" id="summaryDescription"></p>
+          <div class="leg-strip" id="summaryLegs" aria-label="Journey legs in order"></div>
+          <p class="summary-footnote" id="summaryFootnote"></p>
+        </article>
+
+        <section class="alerts-section result-dependent hidden" id="alertsSection" aria-labelledby="alertsTitle">
+          <div class="section-heading alerts-heading">
+            <div>
+              <p class="eyebrow">Near your route</p>
+              <h2 id="alertsTitle">Disruption alerts</h2>
+            </div>
+            <div class="alerts-heading-actions">
+              <button type="button" class="report-btn" id="reportBtn" aria-haspopup="dialog" aria-controls="reportDialog">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 21V4"/>
+                  <path d="M5 4h12l-2.2 4L17 12H5"/>
+                </svg>
+                <span>Report a problem</span>
+              </button>
+              <span class="pill soft-pill" id="alertsCount">2 sample alerts</span>
+            </div>
+          </div>
+          <div class="alerts-grid" id="alertsList"></div>
+          <div class="pending-reports hidden" id="pendingReports" tabindex="-1"></div>
+        </section>
+
+        <section class="card comparison-card result-dependent hidden" id="comparisonCard" aria-labelledby="comparisonTitle">
+          <div class="card-heading-row">
+            <div>
+              <p class="eyebrow">At a glance</p>
+              <h2 id="comparisonTitle">Mode cost &amp; road rating comparison</h2>
+              <p class="card-subtitle">Tap any mode to inspect its route, separate cost, and road rating.</p>
+            </div>
+            <span class="pill soft-pill">Sample data</span>
+          </div>
+          <div class="comparison-grid" id="comparisonGrid" role="group" aria-label="Mode comparison"></div>
+          <p class="mode-insight" id="modeInsight" aria-live="polite"></p>
+        </section>
+
+        <section class="card explorer-card result-dependent hidden" id="explorerCard" aria-labelledby="explorerTitle">
+          <div class="card-heading-row explorer-heading">
+            <div>
+              <p class="eyebrow">Explore</p>
+              <h2 id="explorerTitle">Route map &amp; journey details</h2>
+            </div>
+            <span class="pill soft-pill">Schematic map · Sample</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Route explorer">
+            <button type="button" class="tab-btn is-active" id="mapTab" role="tab" aria-selected="true" aria-controls="mapPanel">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/>
+                <path d="M9 3v15"/>
+                <path d="M15 6v15"/>
+              </svg>
+              Map
+            </button>
+            <button type="button" class="tab-btn" id="detailsTab" role="tab" aria-selected="false" aria-controls="detailsPanel" tabindex="-1">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h12"/>
+                <path d="M8 12h12"/>
+                <path d="M8 18h12"/>
+                <path d="M4 6h.01"/>
+                <path d="M4 12h.01"/>
+                <path d="M4 18h.01"/>
+              </svg>
+              Journey details
+            </button>
+          </div>
+
+          <div class="tab-panel" id="mapPanel" role="tabpanel" aria-labelledby="mapTab">
+            <div class="map-head">
+              <div>
+                <h3 id="mapTitle">Route map · Metro (Green + Blue Line)</h3>
+                <p id="mapSubtitle">Howrah Junction to Park Street · 4 stops</p>
+              </div>
+              <div class="map-badges">
+                <span class="pill rating-pill" id="mapRating">★ 4.7/5</span>
+                <span class="pill category-pill" id="mapCategory">Rail / Dedicated</span>
+              </div>
+            </div>
+
+            <div class="map-frame" role="img" aria-label="Schematic map showing the route from start to destination">
+              <svg id="mapSvg" viewBox="0 0 720 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <pattern id="mapDotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1" fill="#E7DDCF"/>
+                  </pattern>
+                  <linearGradient id="riverGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#DCEBEF"/>
+                    <stop offset="1" stop-color="#C6DEE7"/>
+                  </linearGradient>
+                  <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#C15F3C" flood-opacity="0.22"/>
+                  </filter>
+                </defs>
+
+                <rect width="720" height="430" fill="#F7F2E9"/>
+                <rect width="720" height="430" fill="url(#mapDotGrid)" opacity="0.55"/>
+
+                <path d="M0 0h198v430H0z" fill="#F3ECE1" opacity=".65"/>
+                <path d="M 72 84 l 120 -22 l 88 40 l -20 92 l -140 12 l -58 -54 Z" fill="#F1E7D9" opacity=".7"/>
+                <path d="M 420 0 h 300 v 150 l -190 40 l -120 -70 Z" fill="#F2E9DC" opacity=".65"/>
+                <path d="M 450 256 l 240 -20 l 30 194 h -290 l 20 -110 Z" fill="#F3EBDD" opacity=".62"/>
+
+                <rect x="402" y="264" width="106" height="126" rx="22" fill="#E3EBDB"/>
+                <rect x="546" y="236" width="88" height="54" rx="16" fill="#E3EBDB"/>
+                <rect x="486" y="118" width="74" height="45" rx="14" fill="#E3EBDB"/>
+                <rect x="96" y="300" width="70" height="42" rx="14" fill="#E3EBDB"/>
+
+                <path d="M 204 448 C 178 368 220 314 266 262 C 302 222 302 160 326 98 C 338 66 342 34 344 -8" fill="none" stroke="url(#riverGradient)" stroke-width="88" stroke-linecap="round"/>
+                <path d="M 204 448 C 178 368 220 314 266 262 C 302 222 302 160 326 98 C 338 66 342 34 344 -8" fill="none" stroke="#ECF5F7" stroke-width="66" stroke-linecap="round" opacity=".75"/>
+                <path d="M 204 448 C 178 368 220 314 266 262 C 302 222 302 160 326 98 C 338 66 342 34 344 -8" fill="none" stroke="#B9D5DF" stroke-width="2" stroke-dasharray="9 10" opacity=".85"/>
+
+                <g fill="none" stroke="#E6D6C5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 330 22 C 348 108 360 166 390 230 C 416 286 424 352 446 440"/>
+                  <path d="M -10 192 C 130 184 272 208 388 234 C 482 254 594 246 730 264"/>
+                  <path d="M 520 -10 C 532 112 562 226 622 440"/>
+                  <path d="M 382 232 C 412 182 446 142 488 112"/>
+                  <path d="M 622 128 C 578 150 540 162 498 184"/>
+                </g>
+                <g fill="none" stroke="#FCF8F2" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 330 22 C 348 108 360 166 390 230 C 416 286 424 352 446 440"/>
+                  <path d="M -10 192 C 130 184 272 208 388 234 C 482 254 594 246 730 264"/>
+                  <path d="M 520 -10 C 532 112 562 226 622 440"/>
+                  <path d="M 382 232 C 412 182 446 142 488 112"/>
+                  <path d="M 622 128 C 578 150 540 162 498 184"/>
+                </g>
+
+                <g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".95">
+                  <path d="M 60 96 H 232 V 168 H 72"/>
+                  <path d="M 94 46 H 188 V 118"/>
+                  <path d="M 296 90 C 316 108 326 124 336 152"/>
+                  <path d="M 420 76 C 430 104 438 126 458 152"/>
+                  <path d="M 566 44 C 556 82 552 108 560 138"/>
+                  <path d="M 676 164 C 640 186 612 200 574 210"/>
+                  <path d="M 520 280 C 540 310 548 344 552 384"/>
+                  <path d="M 436 244 C 460 252 486 256 512 254"/>
+                  <path d="M 286 294 C 310 282 326 274 350 270"/>
+                  <path d="M 120 236 C 156 226 184 224 210 228"/>
+                  <path d="M 120 364 C 160 352 190 348 224 348"/>
+                  <path d="M 610 330 C 636 318 664 312 700 310"/>
+                  <path d="M 260 60 C 286 74 302 88 314 112"/>
+                </g>
+
+                <g font-family="Arial, Helvetica, sans-serif" fill="#9A8A7B" font-size="11" font-weight="600" letter-spacing=".02em">
+                  <text x="122" y="242" font-size="14" fill="#877565">Howrah</text>
+                  <text x="413" y="196" font-size="12">B.B.D. Bagh</text>
+                  <text x="454" y="322">Maidan</text>
+                  <text x="594" y="190" font-size="13">Salt Lake</text>
+                  <text x="520" y="104" font-size="12">Airport</text>
+                  <text x="350" y="166" font-size="12">Sealdah</text>
+                  <text x="322" y="308" transform="rotate(-67 322 308)">Hooghly River</text>
+                  <text x="272" y="366" font-size="10" transform="rotate(-58 272 366)" fill="#A99A8B">Strand Road</text>
+                  <text x="628" y="256" font-size="10" transform="rotate(10 628 256)" fill="#A99A8B">E.M. Bypass</text>
+                  <text x="36" y="412" font-size="10" fill="#B4A697">Schematic · not to scale</text>
+                </g>
+
+                <g id="mapRoute"></g>
+              </svg>
+
+              <div class="map-controls" aria-hidden="true">
+                <span>+</span>
+                <span>−</span>
+              </div>
+              <span class="map-credit">Schematic map · Sample data</span>
+            </div>
+
+            <div class="map-stops" id="mapStops"></div>
+          </div>
+
+          <div class="tab-panel" id="detailsPanel" role="tabpanel" aria-labelledby="detailsTab" hidden>
+            <ol class="journey-timeline" id="journeyTimeline"></ol>
+            <p class="details-footnote">Estimated times include walking. Transfers are synced to the sample Metro timetable.</p>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <p>Hackathon demo: routes, timings, weather and sample alerts are illustrative. Commuter reports appear only after an admin verifies them.</p>
+      <div class="footer-actions">
+        <a class="footer-link" href="/admin" data-portal-link>Admin portal</a>
+        <button type="button" class="footer-action" id="errorPreview">Preview error state</button>
+      </div>
+    </footer>
+  </main>
+
+  <dialog class="report-dialog" id="reportDialog" aria-labelledby="reportDialogTitle" aria-describedby="reportDialogDesc">
+    <form class="report-form" id="reportForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow">Help other commuters</p>
+          <h2 id="reportDialogTitle">Report a road problem</h2>
+          <p class="report-dialog-desc" id="reportDialogDesc">Tell us what is slowing or blocking the route. An admin verifies every report before it is posted below the disruption alerts.</p>
+        </div>
+        <button type="button" class="report-close" id="reportCloseBtn" aria-label="Close report form">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 12 12"/>
+            <path d="M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <fieldset class="report-field report-types">
+        <legend>What is the problem?</legend>
+        <div class="report-type-grid">
+          <label class="report-type">
+            <input type="radio" name="reportType" value="waterlogging" checked>
+            <span class="report-chip">Waterlogging</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reportType" value="potholes">
+            <span class="report-chip">Potholes</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reportType" value="congestion">
+            <span class="report-chip">Traffic jam</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reportType" value="diversion">
+            <span class="report-chip">Roadwork / diversion</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reportType" value="other">
+            <span class="report-chip">Other</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="report-row">
+        <label class="report-field">
+          <span class="report-label">Location or landmark <em>required</em></span>
+          <input type="text" id="reportLocation" name="location" maxlength="80" placeholder="e.g. Near Esplanade crossing" autocomplete="off" spellcheck="false" required>
+        </label>
+        <fieldset class="report-field report-severity">
+          <legend>How bad is it?</legend>
+          <div class="report-severity-grid">
+            <label class="report-type report-type-low">
+              <input type="radio" name="reportSeverity" value="low">
+              <span class="report-chip">Low</span>
+            </label>
+            <label class="report-type report-type-medium">
+              <input type="radio" name="reportSeverity" value="medium" checked>
+              <span class="report-chip">Medium</span>
+            </label>
+            <label class="report-type report-type-high">
+              <input type="radio" name="reportSeverity" value="high">
+              <span class="report-chip">High</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <label class="report-field report-details-field">
+        <span class="report-label">Details <em>optional</em></span>
+        <textarea id="reportDetails" name="details" rows="3" maxlength="240" placeholder="What should other commuters know? e.g. knee-deep water, buses crawling"></textarea>
+      </label>
+
+      <p class="report-error hidden" id="reportError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost report-cancel" id="reportCancelBtn">Cancel</button>
+        <button type="submit" class="report-submit" id="reportSubmitBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 21V4"/>
+            <path d="M5 4h12l-2.2 4L17 12H5"/>
+          </svg>
+          <span id="reportSubmitLabel">Submit for review</span>
+        </button>
+      </div>
+      <p class="report-privacy">Sent to the local demo server for admin verification · posted below Disruption alerts only after approval. You can track its ticket code on this page.</p>
+    </form>
+  </dialog>
+
+  <div class="sr-only" id="statusAnnouncer" aria-live="polite"></div>
+
+  <script src="demo-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

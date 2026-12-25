@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#251c17">
+  <meta name="description" content="TRANSITX pathpilot admin portal — verify commuter road reports, publish disruption alerts, and edit what appears on the commuter portal.">
+  <title>TRANSITX Admin · Review &amp; publish</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23241c17'/%3E%3Cpath d='M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z' fill='%23d97757'/%3E%3Cpath d='m9 12 2 2 4-4' fill='none' stroke='%23fff8f2' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#adminMain">Skip to admin console</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <path d="M21 3 2.8 10.4l9.1 2.4L14.6 22 21 3Z" fill="currentColor"/>
+            <path d="m11.9 12.8 4.6-4.7" stroke="#3a2317" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-line">
+            <h1>TRANSITX</h1>
+            <span class="brand-pill">pathpilot</span>
+          </div>
+          <p>Admin console for Kolkata journeys.</p>
+        </div>
+      </div>
+
+      <div class="header-badges" aria-label="Admin session and portal links">
+        <span class="header-pill header-pill-muted">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          Admin portal
+        </span>
+        <a class="portal-link" href="/" data-root-link>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"/>
+            <path d="m11 6-6 6 6 6"/>
+          </svg>
+          Commuter portal
+        </a>
+        <button type="button" class="header-signout hidden" id="signOutBtn">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="m16 17 5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-page" id="adminMain">
+    <noscript>
+      <div class="card admin-state">
+        <h2>JavaScript is required</h2>
+        <p>The admin console needs JavaScript to sign in and review reports. Enable it and reload this page.</p>
+      </div>
+    </noscript>
+
+    <!-- Boot: checking the admin session -->
+    <section class="card admin-boot" id="adminBoot" role="status" aria-live="polite">
+      <span class="admin-spinner" aria-hidden="true"></span>
+      <p>Checking admin session…</p>
+    </section>
+
+    <!-- Sign in -->
+    <section class="admin-login hidden" id="loginView" aria-labelledby="loginTitle">
+      <div class="card login-card">
+        <p class="eyebrow">Admin portal</p>
+        <h2 id="loginTitle">Sign in to review commuter reports</h2>
+        <p class="card-subtitle">Commuters can submit road reports, but they cannot publish, edit, or remove anything. Every report waits here until an admin verifies it.</p>
+
+        <p class="admin-notice hidden" id="loginNotice" role="status"></p>
+
+        <form id="loginForm" novalidate>
+          <label class="report-field">
+            <span class="report-label">Username</span>
+            <input type="text" id="loginUsername" name="username" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter admin username" required>
+          </label>
+          <label class="report-field login-password-field">
+            <span class="report-label">Password</span>
+            <input type="password" id="loginPassword" name="password" maxlength="200" autocomplete="current-password" placeholder="Enter admin password" required>
+          </label>
+
+          <p class="report-error hidden" id="loginError" role="alert"></p>
+
+          <button type="submit" class="btn-primary login-submit" id="loginSubmitBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="11" rx="2.5"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            <span id="loginSubmitLabel">Sign in</span>
+          </button>
+        </form>
+
+        <div class="login-hint hidden" id="loginHint">
+          <p><strong>Demo credentials</strong> (set <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> to override):</p>
+          <p class="login-hint-codes"><code>admin</code><span aria-hidden="true">/</span><code>transitx-admin</code></p>
+        </div>
+
+        <div class="login-split" aria-hidden="true"><span>What you can do here</span></div>
+        <ul class="login-perks">
+          <li>Approve or reject commuter reports before they go live</li>
+          <li>Add, edit, or delete disruption alerts on any of the 30 routes</li>
+          <li>See exactly what commuters see on the read-only commuter portal</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Admin console -->
+    <section class="hidden" id="consoleView" aria-labelledby="consoleTitle">
+      <div class="admin-hero">
+        <div>
+          <p class="eyebrow">Verification &amp; publishing</p>
+          <h2 id="consoleTitle">Admin console</h2>
+          <p class="admin-hero-sub">Review commuter reports before they go live. Anything you approve, edit, or remove shows on the commuter portal right away.</p>
+        </div>
+        <div class="admin-hero-actions">
+          <button type="button" class="btn-primary admin-action" id="addAlertBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+            Add alert
+          </button>
+          <button type="button" class="btn-ghost admin-action" id="refreshBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 0 0-14.9-4"/>
+              <path d="M4 5v4h4"/>
+              <path d="M4 13a8 8 0 0 0 14.9 4"/>
+              <path d="M20 19v-4h-4"/>
+            </svg>
+            <span id="refreshBtnLabel">Refresh</span>
+          </button>
+          <button type="button" class="btn-ghost admin-action btn-danger-ghost" id="resetBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7"/>
+              <path d="M3 4v5h5"/>
+            </svg>
+            Reset demo data
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading / error state before first data load -->
+      <div class="card admin-state hidden" id="consoleState" role="status" aria-live="polite"></div>
+
+      <div class="hidden" id="consoleContent">
+        <p class="admin-signed-in" id="signedInLine"></p>
+
+        <div class="stats-grid" id="statsGrid" aria-label="Overview">
+          <article class="stat-card" data-stat="pending" id="statCardPending">
+            <div class="stat-top">
+              <span class="stat-icon tone-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+              </span>
+              <span class="stat-label">Pending review</span>
+            </div>
+            <p class="stat-value" id="statPending">0</p>
+            <p class="stat-note" id="statPendingNote">Awaiting admin decision</p>
+          </article>
+
+          <article class="stat-card" data-stat="published">
+            <div class="stat-top">
+              <span class="stat-icon tone-accent" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 16 0"/><path d="M4 11v3a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 2Z"/><path d="M20 11v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2Z"/><path d="M18 16v1a3 3 0 0 1-3 3h-2"/></svg>
+              </span>
+              <span class="stat-label">Published alerts</span>
+            </div>
+            <p class="stat-value" id="statPublished">0</p>
+            <p class="stat-note" id="statPublishedNote">Live on the commuter portal</p>
+          </article>
+
+          <article class="stat-card" data-stat="approved">
+            <div class="stat-top">
+              <span class="stat-icon tone-sage" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <span class="stat-label">Approved reports</span>
+            </div>
+            <p class="stat-value" id="statApproved">0</p>
+            <p class="stat-note" id="statApprovedNote">Verified and posted</p>
+          </article>
+
+          <article class="stat-card" data-stat="rejected">
+            <div class="stat-top">
+              <span class="stat-icon tone-danger" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/></svg>
+              </span>
+              <span class="stat-label">Rejected reports</span>
+            </div>
+            <p class="stat-value" id="statRejected">0</p>
+            <p class="stat-note" id="statRejectedNote">Not published</p>
+          </article>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab" id="pendingTab" role="tab" aria-selected="true" aria-controls="pendingPanel" tabindex="0">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h10"/><path d="M4 19h7"/><path d="m16 17 2 2 3.5-4"/></svg>
+            Pending reports
+            <span class="tab-count" id="pendingTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="alertsTab" role="tab" aria-selected="false" aria-controls="alertsPanel" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 16 0"/><path d="M4 11v3a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 2Z"/><path d="M20 11v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2Z"/><path d="M18 16v1a3 3 0 0 1-3 3h-2"/></svg>
+            Published alerts
+            <span class="tab-count" id="alertsTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="historyTab" role="tab" aria-selected="false" aria-controls="historyPanel" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
+            Report history
+            <span class="tab-count" id="historyTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="busesTab" role="tab" aria-selected="false" aria-controls="busPanel" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 17h1"/><path d="M17 17h1"/><line x1="6" y1="7" x2="6" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></svg>
+            Bus Management
+            <span class="tab-count" id="busesTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="metrosTab" role="tab" aria-selected="false" aria-controls="metroPanel" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><line x1="6" y1="17" x2="6" y2="7"/><line x1="18" y1="17" x2="18" y2="7"/><line x1="12" y1="3" x2="12" y2="17"/></svg>
+            Metro Management
+            <span class="tab-count" id="metrosTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="transportTab" role="tab" aria-selected="false" aria-controls="transportPanel" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m5 12 2 6"/><path d="m19 12-2 6"/><line x1="2" y1="20" x2="22" y2="20"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            Other Transport
+            <span class="tab-count" id="transportTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="mapTab2" role="tab" aria-selected="false" aria-controls="mapPanel2" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 3 1 22 8 22 8 3 15 3 15 22 23 22 23 3"/><path d="M1 12h22"/><circle cx="12" cy="12" r="3"/></svg>
+            Map Management
+            <span class="tab-count" id="mapLocationsTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" id="activitiesTab" role="tab" aria-selected="false" aria-controls="activitiesPanel" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Activity Log
+            <span class="tab-count" id="activitiesTabCount">0</span>
+          </button>
+        </div>
+
+        <!-- Pending reports -->
+        <div class="admin-panel" id="pendingPanel" role="tabpanel" aria-labelledby="pendingTab">
+          <div class="panel-head">
+            <div>
+              <h3>Reports awaiting verification</h3>
+              <p>Reports stay hidden from the commuter portal until you approve them. Approving posts the alert below the sample alerts for that route.</p>
+            </div>
+            <label class="admin-filter">
+              <span>Route</span>
+              <span class="admin-select">
+                <select id="pendingCorridorFilter" aria-label="Filter pending reports by route"></select>
+                <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </label>
+          </div>
+          <div class="review-list" id="pendingList"></div>
+        </div>
+
+        <!-- Published alerts -->
+        <div class="admin-panel hidden" id="alertsPanel" role="tabpanel" aria-labelledby="alertsTab">
+          <div class="panel-head">
+            <div>
+              <h3>Alerts live on the commuter portal</h3>
+              <p>Edit or delete any published alert. Sample alerts are seeded for the demo — Reset demo data restores them.</p>
+            </div>
+            <label class="admin-filter">
+              <span>Route</span>
+              <span class="admin-select">
+                <select id="alertsCorridorFilter" aria-label="Filter published alerts by route"></select>
+                <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </label>
+          </div>
+          <div class="admin-alerts-list" id="alertsList"></div>
+        </div>
+
+        <!-- Report history -->
+        <div class="admin-panel hidden" id="historyPanel" role="tabpanel" aria-labelledby="historyTab">
+          <div class="panel-head">
+            <div>
+              <h3>Review history</h3>
+              <p>Every commuter report with its decision. Only approved reports are ever shown to commuters.</p>
+            </div>
+            <label class="admin-filter">
+              <span>Status</span>
+              <span class="admin-select">
+                <select id="historyStatusFilter" aria-label="Filter report history by status">
+                  <option value="all">All reports</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="pending">Pending</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </label>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+
+        <!-- Bus Management -->
+        <div class="admin-panel hidden" id="busPanel" role="tabpanel" aria-labelledby="busesTab">
+          <div class="panel-head">
+            <div>
+              <h3>Bus Management</h3>
+              <p>Manage bus routes and schedules displayed in the commuter portal.</p>
+            </div>
+            <button type="button" class="btn-primary admin-action" id="addBusBtn" style="margin-left:auto;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add bus
+            </button>
+          </div>
+          <div class="transport-list" id="busList"></div>
+        </div>
+
+        <!-- Metro Management -->
+        <div class="admin-panel hidden" id="metroPanel" role="tabpanel" aria-labelledby="metrosTab">
+          <div class="panel-head">
+            <div>
+              <h3>Metro Management</h3>
+              <p>Manage metro routes and stations displayed in the commuter portal.</p>
+            </div>
+            <button type="button" class="btn-primary admin-action" id="addMetroBtn" style="margin-left:auto;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add metro
+            </button>
+          </div>
+          <div class="transport-list" id="metroList"></div>
+        </div>
+
+        <!-- Other Transport -->
+        <div class="admin-panel hidden" id="transportPanel" role="tabpanel" aria-labelledby="transportTab">
+          <div class="panel-head">
+            <div>
+              <h3>Other Transport</h3>
+              <p>Manage ferry, train, and other transport routes.</p>
+            </div>
+            <button type="button" class="btn-primary admin-action" id="addTransportBtn" style="margin-left:auto;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add transport
+            </button>
+          </div>
+          <div class="transport-list" id="transportList"></div>
+        </div>
+
+        <!-- Map Management -->
+        <div class="admin-panel hidden" id="mapPanel2" role="tabpanel" aria-labelledby="mapTab2">
+          <div class="panel-head">
+            <div>
+              <h3>Map Management</h3>
+              <p>Manage map locations, stops, and stations displayed in the commuter portal.</p>
+            </div>
+            <button type="button" class="btn-primary admin-action" id="addMapBtn" style="margin-left:auto;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add location
+            </button>
+          </div>
+          <div class="transport-list" id="mapList"></div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="admin-panel hidden" id="activitiesPanel" role="tabpanel" aria-labelledby="activitiesTab">
+          <div class="panel-head">
+            <div>
+              <h3>Activity Log</h3>
+              <p>Recent administrative actions across the system.</p>
+            </div>
+          </div>
+          <div class="history-list" id="activitiesList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Admin console for the TRANSITX hackathon demo. Changes are saved on the local server and appear on the commuter portal immediately.</p>
+    <div class="footer-actions">
+      <a class="footer-link" href="/" data-root-link>Commuter portal</a>
+    </div>
+  </footer>
+
+  <!-- Add / edit alert dialog -->
+  <dialog class="report-dialog alert-dialog" id="alertDialog" aria-labelledby="alertDialogTitle" aria-describedby="alertDialogDesc">
+    <form class="report-form" id="alertForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow" id="alertDialogEyebrow">Publish an alert</p>
+          <h2 id="alertDialogTitle">Add disruption alert</h2>
+          <p class="report-dialog-desc" id="alertDialogDesc">This alert appears under Disruption alerts on the commuter portal for the selected route as soon as you save.</p>
+        </div>
+        <button type="button" class="report-close" id="alertCloseBtn" aria-label="Close alert editor">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Route <em>required</em></span>
+        <span class="admin-select">
+          <select id="alertCorridor" name="corridorId" required></select>
+          <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </label>
+
+      <fieldset class="report-field admin-field-gap">
+        <legend>What is the problem?</legend>
+        <div class="report-type-grid">
+          <label class="report-type">
+            <input type="radio" name="alertType" value="waterlogging" checked>
+            <span class="report-chip">Waterlogging</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="alertType" value="potholes">
+            <span class="report-chip">Potholes</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="alertType" value="congestion">
+            <span class="report-chip">Traffic jam</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="alertType" value="diversion">
+            <span class="report-chip">Roadwork / diversion</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="alertType" value="other">
+            <span class="report-chip">Other</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="report-row">
+        <label class="report-field">
+          <span class="report-label">Location or landmark <em>required</em></span>
+          <input type="text" id="alertLocation" name="location" maxlength="80" placeholder="e.g. Near Esplanade crossing" autocomplete="off" spellcheck="false" required>
+        </label>
+        <fieldset class="report-field">
+          <legend>How bad is it?</legend>
+          <div class="report-severity-grid">
+            <label class="report-type report-type-low">
+              <input type="radio" name="alertSeverity" value="low">
+              <span class="report-chip">Low</span>
+            </label>
+            <label class="report-type report-type-medium">
+              <input type="radio" name="alertSeverity" value="medium" checked>
+              <span class="report-chip">Medium</span>
+            </label>
+            <label class="report-type report-type-high">
+              <input type="radio" name="alertSeverity" value="high">
+              <span class="report-chip">High</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <label class="report-field admin-field-gap">
+        <span class="report-label">Title <em>optional</em></span>
+        <input type="text" id="alertTitle" name="title" maxlength="80" placeholder="Leave blank for a standard title like “Potholes reported”" autocomplete="off">
+      </label>
+
+      <label class="report-field admin-field-gap">
+        <span class="report-label">Message <em>optional</em></span>
+        <textarea id="alertMessage" name="message" rows="3" maxlength="240" placeholder="What should commuters know? Leave blank to use a standard advisory for the problem type."></textarea>
+      </label>
+
+      <label class="report-field admin-field-gap" id="alertImpactField">
+        <span class="report-label">Impact note <em>optional</em></span>
+        <input type="text" id="alertImpact" name="impact" maxlength="140" placeholder="e.g. Expect 10–15 min delays" autocomplete="off">
+        <span class="admin-field-hint" id="alertImpactHint"></span>
+      </label>
+
+      <p class="report-error hidden" id="alertError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="alertCancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary admin-save-btn" id="alertSaveBtn">
+          <span id="alertSaveLabel">Publish alert</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit & review pending report dialog -->
+  <dialog class="report-dialog alert-dialog" id="reviewDialog" aria-labelledby="reviewDialogTitle" aria-describedby="reviewDialogDesc">
+    <form class="report-form" id="reviewForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow">Edit before publishing</p>
+          <h2 id="reviewDialogTitle">Review commuter report</h2>
+          <p class="report-dialog-desc" id="reviewDialogDesc">Adjust the wording if needed, then approve. The report is posted below the disruption alerts on the commuter portal and marked as a verified report.</p>
+        </div>
+        <button type="button" class="report-close" id="reviewCloseBtn" aria-label="Close review editor">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <p class="review-original" id="reviewOriginal"></p>
+
+      <div class="report-field">
+        <span class="report-label">Route</span>
+        <p class="review-route-fixed" id="reviewRoute"></p>
+      </div>
+
+      <fieldset class="report-field admin-field-gap">
+        <legend>What is the problem?</legend>
+        <div class="report-type-grid">
+          <label class="report-type">
+            <input type="radio" name="reviewType" value="waterlogging">
+            <span class="report-chip">Waterlogging</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reviewType" value="potholes">
+            <span class="report-chip">Potholes</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reviewType" value="congestion">
+            <span class="report-chip">Traffic jam</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reviewType" value="diversion">
+            <span class="report-chip">Roadwork / diversion</span>
+          </label>
+          <label class="report-type">
+            <input type="radio" name="reviewType" value="other">
+            <span class="report-chip">Other</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="report-row">
+        <label class="report-field">
+          <span class="report-label">Location or landmark <em>required</em></span>
+          <input type="text" id="reviewLocation" name="location" maxlength="80" autocomplete="off" spellcheck="false" required>
+        </label>
+        <fieldset class="report-field">
+          <legend>How bad is it?</legend>
+          <div class="report-severity-grid">
+            <label class="report-type report-type-low">
+              <input type="radio" name="reviewSeverity" value="low">
+              <span class="report-chip">Low</span>
+            </label>
+            <label class="report-type report-type-medium">
+              <input type="radio" name="reviewSeverity" value="medium">
+              <span class="report-chip">Medium</span>
+            </label>
+            <label class="report-type report-type-high">
+              <input type="radio" name="reviewSeverity" value="high">
+              <span class="report-chip">High</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <label class="report-field admin-field-gap">
+        <span class="report-label">Title <em>optional</em></span>
+        <input type="text" id="reviewTitle" name="title" maxlength="80" placeholder="Leave blank for a standard title" autocomplete="off">
+      </label>
+
+      <label class="report-field admin-field-gap">
+        <span class="report-label">Message <em>optional</em></span>
+        <textarea id="reviewMessage" name="message" rows="3" maxlength="240" placeholder="Leave blank for a standard advisory"></textarea>
+      </label>
+
+      <p class="report-error hidden" id="reviewError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="reviewCancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary admin-save-btn" id="reviewApproveBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          <span id="reviewApproveLabel">Approve &amp; post</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Reject report dialog -->
+  <dialog class="report-dialog reject-dialog" id="rejectDialog" aria-labelledby="rejectDialogTitle" aria-describedby="rejectDialogDesc">
+    <form class="report-form" id="rejectForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow">Not publishing</p>
+          <h2 id="rejectDialogTitle">Reject this report?</h2>
+          <p class="report-dialog-desc" id="rejectDialogDesc">The report stays in history as rejected and is never posted on the commuter portal. The commuter sees that it was not published.</p>
+        </div>
+        <button type="button" class="report-close" id="rejectCloseBtn" aria-label="Close reject report dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <p class="review-original" id="rejectSummary"></p>
+
+      <label class="report-field">
+        <span class="report-label">Reason <em>optional · internal</em></span>
+        <textarea id="rejectReason" name="reason" rows="2" maxlength="120" placeholder="e.g. Duplicate of an existing alert, or not enough detail"></textarea>
+      </label>
+
+      <p class="report-error hidden" id="rejectError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="rejectCancelBtn">Keep pending</button>
+        <button type="submit" class="btn-danger" id="rejectSubmitBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/></svg>
+          <span id="rejectSubmitLabel">Reject report</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm dialog (delete alert / reset demo data) -->
+  <dialog class="report-dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="confirm-body">
+      <span class="confirm-icon" id="confirmIcon" data-tone="danger" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </span>
+      <h2 id="confirmTitle">Delete alert?</h2>
+      <p id="confirmDesc"></p>
+      <p class="report-error hidden" id="confirmError" role="alert"></p>
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmActionBtn">
+          <span id="confirmActionLabel">Delete alert</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="admin-toast hidden" id="adminToast" data-tone="ok" aria-hidden="true">
+    <span class="admin-toast-dot" aria-hidden="true"></span>
+    <span id="adminToastText"></span>
+  </div>
+
+  <!-- Add / edit bus dialog -->
+  <dialog class="report-dialog alert-dialog" id="busDialog" aria-labelledby="busDialogTitle" aria-describedby="busDialogDesc">
+    <form class="report-form" id="busForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow" id="busDialogEyebrow">Add bus</p>
+          <h2 id="busDialogTitle">Add bus route</h2>
+          <p class="report-dialog-desc" id="busDialogDesc">Bus information appears in the commuter portal.</p>
+        </div>
+        <button type="button" class="report-close" id="busCloseBtn" aria-label="Close bus editor">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Bus ID <em>required</em></span>
+        <input type="text" id="busId" name="id" maxlength="60" placeholder="e.g. bus-001" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Bus number <em>required</em></span>
+        <input type="text" id="busNumber" name="number" maxlength="30" placeholder="e.g. 101" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <div class="report-row">
+        <label class="report-field">
+          <span class="report-label">Starting location <em>required</em></span>
+          <input type="text" id="busStart" name="start" maxlength="60" placeholder="e.g. Howrah" autocomplete="off" spellcheck="false" required>
+        </label>
+        <label class="report-field">
+          <span class="report-label">Destination <em>required</em></span>
+          <input type="text" id="busDest" name="destination" maxlength="60" placeholder="e.g. Park Street" autocomplete="off" spellcheck="false" required>
+        </label>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Intermediate stops</span>
+        <input type="text" id="busStops" name="stops" maxlength="200" placeholder="e.g. Esplanade, Sealdah" autocomplete="off" spellcheck="false">
+        <span class="admin-field-hint">Comma-separated list of stops.</span>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Schedule</span>
+        <input type="text" id="busSchedule" name="schedule" maxlength="80" placeholder="e.g. 6:00 AM - 10:00 PM" autocomplete="off" spellcheck="false">
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Status</span>
+        <select id="busStatus" name="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+
+      <p class="report-error hidden" id="busError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="busCancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary admin-save-btn" id="busSaveBtn">
+          <span id="busSaveLabel">Save bus</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / edit metro dialog -->
+  <dialog class="report-dialog alert-dialog" id="metroDialog" aria-labelledby="metroDialogTitle" aria-describedby="metroDialogDesc">
+    <form class="report-form" id="metroForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow" id="metroDialogEyebrow">Add metro</p>
+          <h2 id="metroDialogTitle">Add metro route</h2>
+          <p class="report-dialog-desc" id="metroDialogDesc">Metro information appears in the commuter portal.</p>
+        </div>
+        <button type="button" class="report-close" id="metroCloseBtn" aria-label="Close metro editor">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Metro ID <em>required</em></span>
+        <input type="text" id="metroId" name="id" maxlength="60" placeholder="e.g. metro-001" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Metro name <em>required</em></span>
+        <input type="text" id="metroName" name="name" maxlength="60" placeholder="e.g. Green Line" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Stations <em>required</em></span>
+        <input type="text" id="metroStations" name="stations" maxlength="200" placeholder="e.g. Howrah, Esplanade, Park Street" autocomplete="off" spellcheck="false" required>
+        <span class="admin-field-hint">Comma-separated list of stations.</span>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Status</span>
+        <select id="metroStatus" name="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+
+      <p class="report-error hidden" id="metroError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="metroCancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary admin-save-btn" id="metroSaveBtn">
+          <span id="metroSaveLabel">Save metro</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / edit transport dialog -->
+  <dialog class="report-dialog alert-dialog" id="transportDialog" aria-labelledby="transportDialogTitle" aria-describedby="transportDialogDesc">
+    <form class="report-form" id="transportForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow" id="transportDialogEyebrow">Add transport</p>
+          <h2 id="transportDialogTitle">Add transport route</h2>
+          <p class="report-dialog-desc" id="transportDialogDesc">Transport route information appears in the commuter portal.</p>
+        </div>
+        <button type="button" class="report-close" id="transportCloseBtn" aria-label="Close transport editor">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Transport ID <em>required</em></span>
+        <input type="text" id="transportId" name="id" maxlength="60" placeholder="e.g. ferry-001" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Type <em>required</em></span>
+        <select id="transportType" name="type">
+          <option value="ferry">Ferry</option>
+          <option value="train">Train</option>
+          <option value="suburban">Suburban</option>
+          <option value="tram">Tram</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Name <em>required</em></span>
+        <input type="text" id="transportName" name="name" maxlength="60" placeholder="e.g. Hooghly Ferry" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Route</span>
+        <input type="text" id="transportRoute" name="route" maxlength="120" placeholder="e.g. Howrah - Kolkata" autocomplete="off" spellcheck="false">
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Status</span>
+        <select id="transportStatus" name="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+
+      <p class="report-error hidden" id="transportError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="transportCancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary admin-save-btn" id="transportSaveBtn">
+          <span id="transportSaveLabel">Save transport</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / edit map location dialog -->
+  <dialog class="report-dialog alert-dialog" id="mapDialog" aria-labelledby="mapDialogTitle" aria-describedby="mapDialogDesc">
+    <form class="report-form" id="mapForm" novalidate>
+      <div class="report-dialog-head">
+        <div>
+          <p class="eyebrow" id="mapDialogEyebrow">Add map location</p>
+          <h2 id="mapDialogTitle">Add map location</h2>
+          <p class="report-dialog-desc" id="mapDialogDesc">Map locations appear in the commuter portal map.</p>
+        </div>
+        <button type="button" class="report-close" id="mapCloseBtn" aria-label="Close map editor">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Location ID <em>required</em></span>
+        <input type="text" id="mapId" name="id" maxlength="60" placeholder="e.g. loc-001" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Location name <em>required</em></span>
+        <input type="text" id="mapName" name="name" maxlength="60" placeholder="e.g. Esplanade Metro Station" autocomplete="off" spellcheck="false" required>
+      </label>
+
+      <label class="report-field">
+        <span class="report-label">Type <em>required</em></span>
+        <select id="mapType" name="type">
+          <option value="bus_stop">Bus stop</option>
+          <option value="metro">Metro station</option>
+          <option value="railway">Railway station</option>
+          <option value="landmark">Landmark</option>
+        </select>
+      </label>
+
+      <div class="report-row">
+        <label class="report-field">
+          <span class="report-label">Latitude <em>required</em></span>
+          <input type="number" id="mapLat" name="lat" step="0.000001" placeholder="e.g. 22.56" autocomplete="off" required>
+        </label>
+        <label class="report-field">
+          <span class="report-label">Longitude <em>required</em></span>
+          <input type="number" id="mapLng" name="lng" step="0.000001" placeholder="e.g. 88.35" autocomplete="off" required>
+        </label>
+      </div>
+
+      <label class="report-field">
+        <span class="report-label">Status</span>
+        <select id="mapStatus" name="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+
+      <p class="report-error hidden" id="mapError" role="alert"></p>
+
+      <div class="report-actions">
+        <button type="button" class="btn-ghost" id="mapCancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary admin-save-btn" id="mapSaveBtn">
+          <span id="mapSaveLabel">Save location</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="sr-only" id="statusAnnouncer" aria-live="polite"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
