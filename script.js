@@ -1686,35 +1686,39 @@
       const cardText = card.textContent || '';
       const minMatch = cardText.match(/(\d+)\s*min/i);
       const costMatch = cardText.match(/₹\s*(\d+)/);
+      const label = titleEl ? titleEl.textContent.trim() : '';
 
-      const summaryTitle = document.querySelector('#summaryCard h2, .summary-card h2, .summary-title');
-      if (summaryTitle && titleEl) summaryTitle.textContent = titleEl.textContent.trim();
+      const summaryRoute = document.getElementById('summaryRoute');
+      if (summaryRoute && label) summaryRoute.textContent = label;
 
-      const summaryMin = document.querySelector('#summaryDuration, .summary-duration, .summary-time-value');
-      if (summaryMin && minMatch) summaryMin.textContent = minMatch[1];
+      const totalMinutesEl = document.getElementById('totalMinutes');
+      if (totalMinutesEl && minMatch) totalMinutesEl.textContent = minMatch[1];
 
-      const summaryCost = document.querySelector('#summaryCost, .summary-cost, .summary-fare');
-      if (summaryCost && costMatch) summaryCost.textContent = `₹${costMatch[1]} est.`;
+      const totalCostEl = document.getElementById('totalCost');
+      if (totalCostEl && costMatch) totalCostEl.textContent = `₹${costMatch[1]} est.`;
 
-      // Update AT A GLANCE -> Combined card
-      const combinedCompare = document.querySelector('.compare-card');
+      // Update AT A GLANCE -> Combined card (first comparison card)
+      const combinedCompare = document.querySelector('#comparisonGrid .compare-card, .comparison-grid .compare-card, .compare-card');
       if (combinedCompare) {
-        const compCost = combinedCompare.querySelector('.compare-cost, strong, .cost');
-        const compTime = combinedCompare.querySelector('.compare-time, .duration');
-        const compSub = combinedCompare.querySelector('.compare-sub, .compare-label, p');
+        const compCost = combinedCompare.querySelector('.compare-price, .compare-cost, strong, .cost');
+        const compTime = combinedCompare.querySelector('.compare-time, .compare-duration, .duration');
+        const compSub = combinedCompare.querySelector('.compare-sub, .compare-label, .compare-note, p');
         if (compCost && costMatch) compCost.textContent = `₹${costMatch[1]}`;
         if (compTime && minMatch) compTime.textContent = `${minMatch[1]} min`;
-        if (compSub && titleEl) compSub.textContent = titleEl.textContent.trim();
+        if (compSub && label) compSub.textContent = label;
       }
 
-      // Update Disruption alerts advisory based on selected mode (metro vs surface road)
-      const modeName = titleEl ? titleEl.textContent.toLowerCase() : '';
-      const isSurface = modeName.includes('auto') || modeName.includes('bus') || modeName.includes('toto') || modeName.includes('rickshaw') || modeName.includes('ferry');
+      // Mode-accurate Disruption alerts advisory (Ferry != surface waterlogging)
+      const modeName = label.toLowerCase();
+      const isFerry = modeName.includes('ferry');
+      const isSurface = !isFerry && (modeName.includes('auto') || modeName.includes('bus') || modeName.includes('toto') || modeName.includes('rickshaw'));
       document.querySelectorAll('.alert-card .alert-note, .alert-card .alert-impact').forEach((noteEl) => {
-        if (isSurface) {
+        if (isFerry) {
+          noteEl.textContent = 'Hooghly river crossing active: watch for monsoon tide or wind advisories near ghats.';
+        } else if (isSurface) {
           noteEl.textContent = 'Surface road mode selected: allow +5 to 8 mins near waterlogged or pothole stretches.';
         } else {
-          noteEl.textContent = 'Your metro route bypasses this delay';
+          noteEl.textContent = 'Your metro route bypasses surface waterlogging and road traffic.';
         }
       });
     }
