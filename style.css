@@ -3167,3 +3167,15 @@ svg {
     font-size: 12px;
   }
 }
+
+/* Smart Reroute badge */
+.smart-reroute-badge {
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+}

@@ -1014,7 +1014,7 @@
           </div>
           <div class="timeline-content">
             <div class="timeline-head">
-              <h3 class="timeline-title">${esc(leg.modeLabel || leg.mode || 'Travel leg')}</h3>
+              <h3 class="timeline-title">${esc(leg.modeLabel || leg.mode || 'Travel leg')}${leg.smartReroute ? ' <span class="pill smart-reroute-badge">Smart Reroute</span>' : ''}</h3>
               <div class="timeline-meta">
                 <span class="timeline-duration">${num(leg.durationMinutes)} min</span>
                 <span class="timeline-cost">${formatRupees(leg.costInr)}</span>
@@ -1028,7 +1028,84 @@
     }).join('');
   }
 
-  function renderJourney(data) {
+  function applySmartReroute(data) {
+    const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+    const hasHighParkStreetWaterlogging = alerts.some((a) => {
+      const sev = String(a.severity || '').toLowerCase().trim();
+      const text = `${a.title || ''} ${a.message || ''} ${a.location || ''}`.toLowerCase();
+      return sev === 'high' && (text.includes('park street') || text.includes('waterlog'));
+    });
+
+    if (!hasHighParkStreetWaterlogging || !data.journey || !Array.isArray(data.journey.legs)) {
+      return data;
+    }
+
+    const legs = data.journey.legs;
+    const targetIdx = legs.findIndex((l) => {
+      const mode = String(l.mode || '').toLowerCase();
+      const routeText = `${l.from || ''} ${l.to || ''} ${l.modeLabel || ''}`.toLowerCase();
+      return (mode === 'auto' || mode === 'bus') && routeText.includes('park street');
+    });
+
+    if (targetIdx === -1) return data;
+
+    const oldLeg = legs[targetIdx];
+    const metroLeg = {
+      mode: 'metro',
+      modeLabel: 'Metro · Maidan',
+      from: oldLeg.from || 'Esplanade',
+      to: 'Maidan Metro',
+      durationMinutes: (Number(oldLeg.durationMinutes) || 6) + 2,
+      costInr: 15,
+      smartReroute: true,
+      instruction: 'Smart Reroute: Take Blue Line Metro to Maidan to bypass Park Street waterlogging.'
+    };
+    const walkLeg = {
+      mode: 'walk',
+      modeLabel: 'Walk',
+      from: 'Maidan Metro',
+      to: oldLeg.to || 'Park Street',
+      durationMinutes: 2,
+      costInr: 0,
+      smartReroute: true,
+      instruction: 'Short flood-safe walk from Maidan Metro exit.'
+    };
+
+    const newLegs = [
+      ...legs.slice(0, targetIdx),
+      metroLeg,
+      walkLeg,
+      ...legs.slice(targetIdx + 1)
+    ];
+
+    const totalMinutes = newLegs.reduce((sum, l) => sum + (Number(l.durationMinutes) || 0), 0);
+    const totalCostInr = newLegs.reduce((sum, l) => sum + (Number(l.costInr) || 0), 0);
+
+    return {
+      ...data,
+      alerts: [
+        {
+          id: 'smart-reroute-notice',
+          type: 'reroute',
+          severity: 'medium',
+          severityLabel: 'Smart Reroute',
+          title: 'Rerouted via Maidan Metro due to Park Street waterlogging (+4 mins).',
+          message: 'High-severity waterlogging detected on Park Street. Automatically switched to flood-safe Maidan Metro + walking leg.'
+        },
+        ...alerts
+      ],
+      journey: {
+        ...data.journey,
+        legs: newLegs,
+        totalMinutes,
+        totalCostInr,
+        roadRating: Math.max(Number(data.journey.roadRating) || 0, 4.5)
+      }
+    };
+  }
+
+  function renderJourney(rawData) {
+    const data = applySmartReroute(rawData);
     const journey = data.journey || {};
     const legs = Array.isArray(journey.legs) ? journey.legs : [];
 
