@@ -1108,25 +1108,182 @@
     };
   }
 
-  function renderJourney(rawData) {
-    const data = applySmartReroute(rawData);
-    const journey = data.journey || {};
+  function getModeImpact(alert, modeLabel) {
+    const m = String(modeLabel || '').toLowerCase();
+    const type = String((alert && alert.type) || '').toLowerCase();
+    const isFerry = m.includes('ferry');
+    const isSurface = !isFerry && (m.includes('auto') || m.includes('bus') || m.includes('toto') || m.includes('rickshaw'));
+
+    if (isFerry) {
+      if (type.includes('pothole')) {
+        return 'River crossing avoids road potholes; use caution on footpath approaches to the ghat.';
+      }
+      return 'Hooghly river crossing bypasses street waterlogging; watch for monsoon tide or wind advisories near ghats.';
+    }
+    if (isSurface) {
+      if (type.includes('pothole')) {
+        return 'Surface road mode selected: expect slower speeds on pothole-affected stretches.';
+      }
+      return 'Surface road mode selected: allow +5 to 8 mins near waterlogged stretches.';
+    }
+    return 'Your metro route bypasses surface waterlogging and road traffic.';
+  }
+
+  function buildDataForAlternative(baseData, altIndex) {
+    const alts = Array.isArray(baseData.alternatives) ? baseData.alternatives : [];
+    const alt = alts[altIndex];
+    if (!alt) return baseData;
+
+    const m = String(alt.name || '').toLowerCase();
+    const isFerry = m.includes('ferry');
+    const isSurface = !isFerry && (m.includes('auto') || m.includes('bus') || m.includes('toto') || m.includes('rickshaw'));
+    const category = isFerry
+      ? 'Hooghly River Ferry'
+      : (isSurface ? 'Surface Road & Transit' : 'Rail / Dedicated');
+
+    const mappedLegs = Array.isArray(alt.legs) && alt.legs.length
+      ? alt.legs.map((l, idx) => ({
+          mode: l.mode,
+          modeLabel: l.label || l.mode,
+          from: idx === 0 ? ((baseData.journey && baseData.journey.from && baseData.journey.from.name) || 'Origin') : (alt.legs[idx - 1].label || 'Transfer'),
+          to: idx === alt.legs.length - 1 ? ((baseData.journey && baseData.journey.to && baseData.journey.to.name) || 'Destination') : (l.label || 'Next stop'),
+          durationMinutes: l.durationMinutes,
+          costInr: l.costInr,
+          instruction: `${l.label || l.mode} leg (${num(l.durationMinutes)} min, ${formatRupees(l.costInr)}).`
+        }))
+      : (baseData.journey && baseData.journey.legs) || [];
+
+    const legBreakdown = mappedLegs
+      .map((l) => `${l.modeLabel || l.mode} ${formatRupees(l.costInr)}`)
+      .join(' + ');
+    const description = alt.note
+      ? `${legBreakdown ? legBreakdown + ' · ' : ''}${alt.note}`
+      : (baseData.journey && baseData.journey.description) || '';
+
+    const updatedComparison = Array.isArray(baseData.comparison)
+      ? baseData.comparison.map((item, idx) => {
+          if (idx !== 0) return item;
+          return {
+            ...item,
+            costInr: alt.costInr,
+            minutes: alt.minutes,
+            subtitle: alt.name,
+            rating: alt.rating != null ? alt.rating : item.rating,
+            insight: alt.note || item.insight
+          };
+        })
+      : baseData.comparison;
+
+    const updatedAlerts = Array.isArray(baseData.alerts)
+      ? baseData.alerts.map((a) => (a.userReport ? a : { ...a, impact: getModeImpact(a, alt.name) }))
+      : [];
+
+    return {
+      ...baseData,
+      journey: {
+        ...baseData.journey,
+        mode: alt.name,
+        routeName: '',
+        category,
+        rating: alt.rating != null ? alt.rating : baseData.journey.rating,
+        totalMinutes: alt.minutes,
+        estimatedCostInr: alt.costInr,
+        description,
+        footnote: Array.isArray(alt.tags) && alt.tags.length ? alt.tags.join(' · ') : (baseData.journey && baseData.journey.footnote) || '',
+        legs: mappedLegs
+      },
+      comparison: updatedComparison,
+      alerts: updatedAlerts
+    };
+  }
+
+  function applyAlternativeView(baseData, altIndex) {
+    const viewData = buildDataForAlternative(baseData, altIndex);
+    const journey = viewData.journey || {};
     const legs = Array.isArray(journey.legs) ? journey.legs : [];
 
-    renderSummary(data);
-    renderAlerts(Array.isArray(data.alerts) ? data.alerts : []);
-    renderComparison(data.comparison);
-    renderWeather(data.weather);
-
-    if (data.map || legs.length) {
+    renderSummary(viewData);
+    renderAlerts(Array.isArray(viewData.alerts) ? viewData.alerts : []);
+    renderComparison(viewData.comparison);
+    renderWeather(viewData.weather);
+    if (viewData.map || legs.length) {
       els.explorerCard.classList.remove('hidden');
-      renderMap(data.map, journey);
+      renderMap(viewData.map, journey);
       renderTimeline(legs);
     } else {
       els.explorerCard.classList.add('hidden');
     }
 
-    renderOptions(data.alternatives);
+    document.querySelectorAll('#optionsList .option-card').forEach((card, idx) => {
+      card.classList.toggle('is-featured', idx === altIndex);
+    });
+  }
+
+  function renderJourney(rawData) {
+    const data = applySmartReroute(rawData);
+    state.baseJourneyData = data;
+    const alts = Array.isArray(data.alternatives) ? data.alternatives : [];
+
+    renderOptions(alts);
+
+    let cheapestIdx = 0;
+    let minCost = Infinity;
+    alts.forEach((alt, idx) => {
+      const c = Number(alt.costInr);
+      if (Number.isFinite(c) && c < minCost) {
+        minCost = c;
+        cheapestIdx = idx;
+      }
+    });
+
+    const comboSelect = document.getElementById('modeComboSelect');
+    if (comboSelect && alts.length) {
+      comboSelect.innerHTML = '';
+      const cheapestOpt = document.createElement('option');
+      cheapestOpt.value = 'cheapest';
+      cheapestOpt.textContent = `Cheapest: ${alts[cheapestIdx].name} (${formatRupees(alts[cheapestIdx].costInr)})`;
+      comboSelect.appendChild(cheapestOpt);
+
+      alts.forEach((alt, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${alt.name} (${formatRupees(alt.costInr)})`;
+        comboSelect.appendChild(opt);
+      });
+
+      comboSelect.value = 'cheapest';
+      comboSelect.onchange = () => {
+        const idx = comboSelect.value === 'cheapest' ? cheapestIdx : Number(comboSelect.value);
+        if (Number.isInteger(idx) && alts[idx]) {
+          applyAlternativeView(state.baseJourneyData, idx);
+        }
+      };
+
+      document.querySelectorAll('#optionsList .option-card').forEach((card, idx) => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+          comboSelect.value = idx === cheapestIdx ? 'cheapest' : String(idx);
+          applyAlternativeView(state.baseJourneyData, idx);
+        });
+      });
+
+      applyAlternativeView(data, cheapestIdx);
+    } else {
+      const journey = data.journey || {};
+      const legs = Array.isArray(journey.legs) ? journey.legs : [];
+      renderSummary(data);
+      renderAlerts(Array.isArray(data.alerts) ? data.alerts : []);
+      renderComparison(data.comparison);
+      renderWeather(data.weather);
+      if (data.map || legs.length) {
+        els.explorerCard.classList.remove('hidden');
+        renderMap(data.map, journey);
+        renderTimeline(legs);
+      } else {
+        els.explorerCard.classList.add('hidden');
+      }
+    }
+
     setActiveTab('map');
   }
 
@@ -1637,107 +1794,4 @@
       L.marker(coords).addTo(map).bindPopup(`<strong>${id.replace('-', ' ').toUpperCase()}</strong><br>Kolkata Transit Hub`);
     });
   });
-})();
-
-/* ---------- Mode Combination Dropdown (Cheapest first + Road Info) ---------- */
-(function initModeComboSelector() {
-  const comboSelect = document.getElementById('modeComboSelect');
-  if (!comboSelect) return;
-
-  function updateCheapestAndFilter() {
-    const cards = Array.from(document.querySelectorAll('.option-card'));
-    if (!cards.length) return;
-
-    const prevValue = comboSelect.value || 'cheapest';
-    let cheapestIdx = 0;
-    let minCost = Infinity;
-
-    const parsed = cards.map((card, idx) => {
-      const text = card.textContent || '';
-      const match = text.match(/₹\s*(\d+)/);
-      const cost = match ? parseInt(match[1], 10) : Infinity;
-      const titleEl = card.querySelector('h3, .option-title, strong');
-      const label = titleEl ? titleEl.textContent.trim() : `Option ${idx + 1}`;
-      if (cost < minCost) {
-        minCost = cost;
-        cheapestIdx = idx;
-      }
-      return { idx, label, cost, card };
-    });
-
-    comboSelect.innerHTML = '';
-    const cheapestOpt = document.createElement('option');
-    cheapestOpt.value = 'cheapest';
-    cheapestOpt.textContent = minCost < Infinity
-      ? `Cheapest: ${parsed[cheapestIdx].label} (₹${minCost})`
-      : `Cheapest: ${parsed[cheapestIdx].label}`;
-    comboSelect.appendChild(cheapestOpt);
-
-    parsed.forEach((item) => {
-      const opt = document.createElement('option');
-      opt.value = String(item.idx);
-      opt.textContent = item.cost < Infinity ? `${item.label} (₹${item.cost})` : item.label;
-      comboSelect.appendChild(opt);
-    });
-
-    function syncSummaryFromCard(card) {
-      if (!card) return;
-      const titleEl = card.querySelector('h3, .option-title, strong');
-      const cardText = card.textContent || '';
-      const minMatch = cardText.match(/(\d+)\s*min/i);
-      const costMatch = cardText.match(/₹\s*(\d+)/);
-      const label = titleEl ? titleEl.textContent.trim() : '';
-
-      const summaryRoute = document.getElementById('summaryRoute');
-      if (summaryRoute && label) summaryRoute.textContent = label;
-
-      const totalMinutesEl = document.getElementById('totalMinutes');
-      if (totalMinutesEl && minMatch) totalMinutesEl.textContent = minMatch[1];
-
-      const totalCostEl = document.getElementById('totalCost');
-      if (totalCostEl && costMatch) totalCostEl.textContent = `₹${costMatch[1]} est.`;
-
-      // Update AT A GLANCE -> Combined card (first comparison card)
-      const combinedCompare = document.querySelector('#comparisonGrid .compare-card, .comparison-grid .compare-card, .compare-card');
-      if (combinedCompare) {
-        const compCost = combinedCompare.querySelector('.compare-price, .compare-cost, strong, .cost');
-        const compTime = combinedCompare.querySelector('.compare-time, .compare-duration, .duration');
-        const compSub = combinedCompare.querySelector('.compare-sub, .compare-label, .compare-note, p');
-        if (compCost && costMatch) compCost.textContent = `₹${costMatch[1]}`;
-        if (compTime && minMatch) compTime.textContent = `${minMatch[1]} min`;
-        if (compSub && label) compSub.textContent = label;
-      }
-
-      // Mode-accurate Disruption alerts advisory (Ferry != surface waterlogging)
-      const modeName = label.toLowerCase();
-      const isFerry = modeName.includes('ferry');
-      const isSurface = !isFerry && (modeName.includes('auto') || modeName.includes('bus') || modeName.includes('toto') || modeName.includes('rickshaw'));
-      document.querySelectorAll('.alert-card .alert-note, .alert-card .alert-impact').forEach((noteEl) => {
-        if (isFerry) {
-          noteEl.textContent = 'Hooghly river crossing active: watch for monsoon tide or wind advisories near ghats.';
-        } else if (isSurface) {
-          noteEl.textContent = 'Surface road mode selected: allow +5 to 8 mins near waterlogged or pothole stretches.';
-        } else {
-          noteEl.textContent = 'Your metro route bypasses surface waterlogging and road traffic.';
-        }
-      });
-    }
-
-    if (prevValue !== 'cheapest' && parsed[Number(prevValue)]) {
-      comboSelect.value = prevValue;
-      parsed[Number(prevValue)].card.click();
-      syncSummaryFromCard(parsed[Number(prevValue)].card);
-    } else {
-      comboSelect.value = 'cheapest';
-      parsed[cheapestIdx].card.click();
-      syncSummaryFromCard(parsed[cheapestIdx].card);
-    }
-  }
-
-  comboSelect.addEventListener('change', updateCheapestAndFilter);
-  const observer = new MutationObserver(() => updateCheapestAndFilter());
-  const optionsContainer = document.getElementById('optionsList') || document.querySelector('.options-grid');
-  if (optionsContainer) {
-    observer.observe(optionsContainer, { childList: true });
-  }
 })();
