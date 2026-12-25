@@ -3252,3 +3252,26 @@ svg {
 [data-theme="dark"] .compare-card.is-best {
   background: var(--surface-warm) !important;
 }
+
+/* Dark mode fixes for corridor chips, segmented tabs, leg chips, and insight banners */
+[data-theme="dark"] .corridor-chip,
+[data-theme="dark"] .chip,
+[data-theme="dark"] .leg-chip,
+[data-theme="dark"] .route-strip,
+[data-theme="dark"] .segmented-tabs,
+[data-theme="dark"] .tab-btn,
+[data-theme="dark"] .view-tabs,
+[data-theme="dark"] .comparison-note,
+[data-theme="dark"] .insight-banner,
+[data-theme="dark"] .combined-insight,
+[data-theme="dark"] button:not(.primary-btn):not(.btn-primary):not(.theme-toggle) {
+  background: var(--surface-warm) !important;
+  color: var(--ink) !important;
+  border-color: var(--line-strong) !important;
+}
+
+[data-theme="dark"] .tab-btn.is-active,
+[data-theme="dark"] .tab-btn[aria-selected="true"] {
+  background: var(--accent-soft) !important;
+  color: var(--ink) !important;
+}
