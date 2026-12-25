@@ -1580,7 +1580,7 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     if (btn) {
-      btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      btn.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
       btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     }
   }
