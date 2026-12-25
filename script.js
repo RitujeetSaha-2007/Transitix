@@ -209,7 +209,7 @@
 
   function formatRating(rating) {
     const n = Number(rating);
-    return Number.isFinite(n) ? n.toFixed(1) : '—';
+    return Number.isFinite(n) ? n.toFixed(1) : '-';
   }
 
   function capitalize(value) {
@@ -702,7 +702,7 @@
         <span class="pending-dot" aria-hidden="true"></span>
         <span class="pending-item-copy">
           <strong>${esc(item.typeLabel || REPORT_TYPES[item.type]?.label || 'Road problem')}</strong> · ${esc(item.location || '')}
-          <span class="pending-ticket">Ticket #${esc(item.ticket || '—')}</span>
+          <span class="pending-ticket">Ticket #${esc(item.ticket || '-')}</span>
         </span>
         <span class="pending-time">${esc(relativeReportTime(item.createdAt))}</span>
       </li>`).join('');
@@ -1672,7 +1672,7 @@
 
       trackReport({ id: report.id, corridorId: report.corridorId || corridorId });
       state.pendingReports = [report, ...state.pendingReports.filter((item) => item.id !== report.id)];
-      state.pendingCheckNote = `Report submitted for verification · Ticket #${report.ticket || '—'}`;
+      state.pendingCheckNote = `Report submitted for verification · Ticket #${report.ticket || '-'}`;
       state.pendingNoteCorridor = report.corridorId || corridorId;
       state.reportJustSubmitted = true;
 

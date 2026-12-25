@@ -820,7 +820,7 @@
     els.statPending.textContent = String(pending);
     els.statPendingNote.textContent = pending
       ? `${plural(pending, 'report')} waiting for a decision`
-      : 'All caught up — nothing waiting';
+      : 'All caught up - nothing waiting';
     els.statCardPending.classList.toggle('is-attention', pending > 0);
 
     els.statPublished.textContent = String(published);
@@ -924,7 +924,7 @@
               <p class="review-route">${esc(route)}</p>
             </div>
           </div>
-          <span class="review-ticket">Ticket #${esc(report.ticket || '—')}</span>
+          <span class="review-ticket">Ticket #${esc(report.ticket || '-')}</span>
         </div>
         <p class="review-location">${icon('pin', 12)}<span>${esc(report.location || 'Location not given')}</span></p>
         ${noteBlock}
@@ -1093,7 +1093,7 @@
             <h4 class="history-title">${esc(report.title || 'Road problem reported')}</h4>
           </div>
           <p class="history-sub">${esc(report.location || 'Location not given')} · ${esc(route)}</p>
-          <p class="history-sub">Ticket <span class="ticket-code">#${esc(report.ticket || '—')}</span> · ${decision}</p>
+          <p class="history-sub">Ticket <span class="ticket-code">#${esc(report.ticket || '-')}</span> · ${decision}</p>
           ${reason}
         </div>
         ${link ? `<div class="history-side">${link}</div>` : ''}
@@ -1505,7 +1505,7 @@
     }
     state.reviewReportId = report.id;
     const route = report.corridorLabel || corridorLabelFor(report.corridorId);
-    els.reviewOriginal.innerHTML = `<strong>Ticket <span class="ticket-code">#${esc(report.ticket || '—')}</span></strong> · Submitted ${timeTag(report.createdAt)}` +
+    els.reviewOriginal.innerHTML = `<strong>Ticket <span class="ticket-code">#${esc(report.ticket || '-')}</span></strong> · Submitted ${timeTag(report.createdAt)}` +
       (report.details ? `<br><strong>Original note:</strong> ${esc(report.details)}` : '');
     els.reviewRoute.innerHTML = `${icon('pin', 13)}<span>${esc(route)}</span>`;
     els.reviewForm.reset();
@@ -1595,7 +1595,7 @@
     }
     state.rejectReportId = report.id;
     const route = report.corridorLabel || corridorLabelFor(report.corridorId);
-    els.rejectSummary.innerHTML = `<strong>Ticket <span class="ticket-code">#${esc(report.ticket || '—')}</span></strong> · ${esc(report.title || 'Road problem reported')}<br>${esc(report.location || 'Location not given')} · ${esc(route)}`;
+    els.rejectSummary.innerHTML = `<strong>Ticket <span class="ticket-code">#${esc(report.ticket || '-')}</span></strong> · ${esc(report.title || 'Road problem reported')}<br>${esc(report.location || 'Location not given')} · ${esc(route)}`;
     els.rejectReason.value = '';
     setFieldError(els.rejectError, '');
     openDialog(els.rejectDialog, els.rejectReason);

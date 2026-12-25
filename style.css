@@ -1,5 +1,5 @@
 /* ============================================================
-   TRANSITX · pathpilot — Claude amber, minimalist, mobile-first
+   TRANSITX · pathpilot - Claude amber, minimalist, mobile-first
    ============================================================ */
 
 :root {
@@ -194,7 +194,7 @@ svg {
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid rgba(240, 176, 125, 0.48);
   background: rgba(217, 119, 87, 0.17);
   color: #f5c5ab;
@@ -224,7 +224,7 @@ svg {
   align-items: center;
   gap: 6px;
   padding: 8px 13px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.07);
   color: rgba(255, 248, 240, 0.92);
@@ -250,7 +250,7 @@ svg {
   align-items: center;
   gap: 6px;
   padding: 8px 13px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid rgba(240, 176, 125, 0.5);
   background: rgba(217, 119, 87, 0.2);
   color: #ffe3d2;
@@ -352,7 +352,7 @@ svg {
   align-items: center;
   gap: 5px;
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 10.5px;
   font-weight: 750;
   line-height: 1.15;
@@ -609,7 +609,7 @@ svg {
 
 .corridor-chip {
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 10px;
   padding: 8px 11px;
   background: #fffdfb;
   color: var(--ink-2);
@@ -755,7 +755,7 @@ svg {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: #f3efe9;
   color: #5e534a;
@@ -787,7 +787,7 @@ svg {
   align-items: center;
   gap: 5px;
   padding: 4px 8px 4px 6px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid transparent;
   font-size: 10.5px;
   font-weight: 650;
@@ -1042,7 +1042,7 @@ svg {
 .skeleton-lines span {
   display: block;
   height: 12px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: linear-gradient(90deg, #f3ede6 25%, #faf6f1 37%, #f3ede6 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
@@ -1427,7 +1427,7 @@ svg {
   min-height: 32px;
   padding: 6px 12px;
   border: 1px solid var(--danger-strong);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--danger);
   color: #ffffff;
   font-family: inherit;
@@ -1641,7 +1641,7 @@ svg {
   min-height: 34px;
   padding: 7px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 10px;
   background: #ffffff;
   color: var(--ink-2);
   font-size: 11.5px;
@@ -1879,7 +1879,7 @@ svg {
   min-width: 19px;
   height: 19px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: #f5e3c2;
   color: #7c4f12;
   font-size: 10.5px;
@@ -1901,7 +1901,7 @@ svg {
   min-height: 32px;
   padding: 7px 12px;
   border: 1px solid #dcc29a;
-  border-radius: 999px;
+  border-radius: 10px;
   background: #ffffff;
   color: #6f4a19;
   font-family: inherit;
@@ -1962,7 +1962,7 @@ svg {
   width: 6px;
   height: 6px;
   flex-shrink: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: #d98a36;
   align-self: center;
 }
@@ -2122,7 +2122,7 @@ svg {
   align-items: center;
   gap: 3px;
   padding: 3px 6px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid #d4e6d9;
   background: #f0f6f1;
   color: #2f6b51;
@@ -2281,7 +2281,7 @@ svg {
   bottom: 10px;
   padding: 4px 8px;
   border: 1px solid #e5dcd1;
-  border-radius: 999px;
+  border-radius: 10px;
   background: rgba(255, 253, 251, 0.92);
   color: var(--muted);
   font-size: 9.5px;
@@ -2305,7 +2305,7 @@ svg {
 .stop-chip {
   padding: 4px 8px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: #ffffff;
   color: var(--ink-2);
   font-size: 10.5px;
@@ -2408,7 +2408,7 @@ svg {
   display: inline-flex;
   align-items: center;
   padding: 3px 7px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid #e9e0d5;
   background: #f6f1ea;
   color: var(--ink-2);
@@ -2858,7 +2858,7 @@ svg {
 }
 
 /* ============================================================
-   Splash screen — inherits existing design tokens
+   Splash screen - inherits existing design tokens
    ============================================================ */
 
 .splash-screen {
@@ -2927,7 +2927,7 @@ svg {
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid rgba(240, 176, 125, 0.48);
   background: rgba(217, 119, 87, 0.17);
   color: #f5c5ab;
@@ -2961,7 +2961,7 @@ svg {
 }
 
 /* ============================================================
-   Welcome page — inherits existing design tokens
+   Welcome page - inherits existing design tokens
    ============================================================ */
 
 .welcome-screen {
@@ -3022,7 +3022,7 @@ svg {
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid rgba(240, 176, 125, 0.48);
   background: rgba(217, 119, 87, 0.17);
   color: #f5c5ab;
@@ -3198,7 +3198,7 @@ svg {
   font-size: 0.72rem;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   margin-left: 6px;
   vertical-align: middle;
 }
