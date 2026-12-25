@@ -3221,3 +3221,34 @@ svg {
 .theme-toggle:hover {
   background: var(--surface-warm);
 }
+
+/* Ensure all cards, panels, and inputs respect dark mode surfaces */
+[data-theme="dark"] body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .site-header,
+[data-theme="dark"] .card,
+[data-theme="dark"] .panel,
+[data-theme="dark"] .summary-card,
+[data-theme="dark"] .option-card,
+[data-theme="dark"] .compare-card,
+[data-theme="dark"] .alert-card,
+[data-theme="dark"] .weather-card,
+[data-theme="dark"] .explorer-card,
+[data-theme="dark"] .timeline-item,
+[data-theme="dark"] .hub-card,
+[data-theme="dark"] .preset-chip,
+[data-theme="dark"] select,
+[data-theme="dark"] input,
+[data-theme="dark"] textarea {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+[data-theme="dark"] .option-card.is-selected,
+[data-theme="dark"] .compare-card.is-best {
+  background: var(--surface-warm) !important;
+}
