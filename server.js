@@ -1434,6 +1434,13 @@ function handleRequest(req, res) {
   let url;
   try {
     url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    if (url.searchParams.has('__path')) {
+      const rawPath = url.searchParams.get('__path') || '/';
+      url.pathname = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+      url.searchParams.delete('__path');
+    } else if (url.pathname === '/api/index.js' || url.pathname === '/api/index') {
+      url.pathname = '/';
+    }
   } catch (error) {
     sendText(res, 400, 'Bad request');
     return;
