@@ -1602,3 +1602,39 @@
     });
   }
 })();
+
+/* ---------- Interactive Kolkata Leaflet / OpenStreetMap ---------- */
+(function initKolkataLeafletMap() {
+  const HUB_COORDS = {
+    howrah: [22.5839, 88.3426],
+    'park-street': [22.5551, 88.3517],
+    sealdah: [22.5677, 88.3712],
+    saltlake: [22.5735, 88.4331],
+    esplanade: [22.5646, 88.3522],
+    ballygunge: [22.5262, 88.3656],
+    newtown: [22.5744, 88.4795],
+    airport: [22.6547, 88.4467],
+    dakshineswar: [22.6550, 88.3578],
+    jadavpur: [22.4989, 88.3714]
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const mapStage = document.querySelector('.map-stage') || document.getElementById('mapView');
+    if (!mapStage || typeof L === 'undefined') return;
+
+    const leafletEl = document.createElement('div');
+    leafletEl.id = 'kolkataLeafletMap';
+    leafletEl.style.cssText = 'width:100%;height:360px;border-radius:14px;margin-bottom:12px;z-index:1;';
+    mapStage.prepend(leafletEl);
+
+    const map = L.map('kolkataLeafletMap').setView([22.5726, 88.3639], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    Object.entries(HUB_COORDS).forEach(([id, coords]) => {
+      L.marker(coords).addTo(map).bindPopup(`<strong>${id.replace('-', ' ').toUpperCase()}</strong><br>Kolkata Transit Hub`);
+    });
+  });
+})();
