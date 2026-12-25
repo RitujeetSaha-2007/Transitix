@@ -14,13 +14,17 @@
   const PLACES = {
     howrah: { id: 'howrah', name: 'Howrah Junction', short: 'Howrah Junction', area: 'Howrah West Bank', map: { x: 250, y: 208 }, labelDy: -16 },
     sealdah: { id: 'sealdah', name: 'Sealdah Station', short: 'Sealdah', area: 'Central Kolkata', map: { x: 392, y: 206 }, labelDy: -16 },
-    esplanade: { id: 'esplanade', name: 'Esplanade', short: 'Esplanade', area: 'Central Kolkata', map: { x: 368, y: 237 }, labelDy: 26 },
+    esplanade: { id: 'esplanade', name: 'Esplanade (Dharmatala)', short: 'Esplanade', area: 'Central Kolkata', map: { x: 368, y: 237 }, labelDy: 26 },
     'park-street': { id: 'park-street', name: 'Park Street', short: 'Park Street', area: 'Central Kolkata', map: { x: 384, y: 338 }, labelDy: 27 },
     saltlake: { id: 'saltlake', name: 'Salt Lake Sector V', short: 'Salt Lake Sector V', area: 'Bidhannagar', map: { x: 620, y: 128 }, labelDy: -16 },
-    airport: { id: 'airport', name: 'Airport', short: 'Airport', area: 'Dum Dum', map: { x: 462, y: 86 }, labelDy: -16 }
+    airport: { id: 'airport', name: 'Dum Dum Airport (NSCBI)', short: 'Airport', area: 'Dum Dum', map: { x: 462, y: 86 }, labelDy: -16 },
+    ballygunge: { id: 'ballygunge', name: 'Ballygunge / Gariahat', short: 'Ballygunge', area: 'South Kolkata', map: { x: 430, y: 392 }, labelDy: 24 },
+    newtown: { id: 'newtown', name: 'New Town (Biswa Bangla Gate)', short: 'New Town', area: 'Rajarhat', map: { x: 690, y: 110 }, labelDy: -16 },
+    dakshineswar: { id: 'dakshineswar', name: 'Dakshineswar', short: 'Dakshineswar', area: 'North Kolkata', map: { x: 320, y: 68 }, labelDy: -16 },
+    jadavpur: { id: 'jadavpur', name: 'Jadavpur 8B Bus Stand', short: 'Jadavpur 8B', area: 'South Kolkata', map: { x: 446, y: 452 }, labelDy: 24 }
   };
 
-  const PLACE_ORDER = ['howrah', 'sealdah', 'esplanade', 'park-street', 'saltlake', 'airport'];
+  const PLACE_ORDER = ['howrah', 'park-street', 'sealdah', 'saltlake', 'esplanade', 'ballygunge', 'newtown', 'airport', 'dakshineswar', 'jadavpur'];
 
   /* ---------- Blueprint helpers ---------- */
 
