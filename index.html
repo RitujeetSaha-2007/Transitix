@@ -33,13 +33,8 @@
       </div>
 
       <div class="header-badges" aria-label="Portal links and prototype details">
-        <span class="header-pill">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>
-          </svg>
-          Metro · Car · Bike · Walk
-        </span>
-        <span class="header-pill header-pill-muted">Commuter portal</span>
+        <span class="header-modes">Metro · Car · Bike · Walk</span>
+        <span class="portal-link is-active" aria-current="page">Commuter portal</span>
         <a class="portal-link" href="/admin" data-portal-link>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z"/>
@@ -61,7 +56,7 @@
               <p class="eyebrow">Plan a journey</p>
               <h2 id="plannerTitle">Where are you headed?</h2>
             </div>
-            <span class="pill soft-pill">Demo</span>
+            <span class="pill soft-pill">Demo: sample data</span>
           </div>
 
           <form id="journeyForm" novalidate>
@@ -122,17 +117,23 @@
               </button>
             </div>
 
-            <div class="field" style="margin-top: 10px;">
-              <label class="field-label" for="modeComboSelect">Mode combination (cheapest first)</label>
-              <select id="modeComboSelect" name="modeCombo">
-                <option value="cheapest">Cheapest combination (auto-selected)</option>
-                <option value="metro">Metro (Green + Blue Line)</option>
-                <option value="auto+metro">Auto + Metro</option>
-                <option value="bus+metro">Bus + Metro</option>
-                <option value="auto+bus">Auto + Bus</option>
-                <option value="local">Auto + Toto + Rickshaw (Local)</option>
-                <option value="ferry+bus">Hooghly Ferry + Bus</option>
-              </select>
+            <div class="field-group mode-combo-group">
+              <label class="field-label" for="modeComboSelect">
+                <span class="dot dot-mode" aria-hidden="true"></span>Mode combination (cheapest first)
+              </label>
+              <div class="select-wrap">
+                <svg class="select-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                  <path d="m3 12 9 5 9-5"/>
+                  <path d="m3 16 9 5 9-5"/>
+                </svg>
+                <select id="modeComboSelect" name="modeCombo">
+                  <option value="cheapest">Cheapest combination (auto-selected)</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
             </div>
 
             <button type="submit" class="btn-primary plan-btn" id="planBtn">
@@ -175,7 +176,6 @@
                 <p id="weatherCondition">Light Monsoon Showers</p>
               </div>
             </div>
-            <span class="pill soft-pill" id="weatherSample">Sample data</span>
           </div>
           <div class="weather-main">
             <div>
@@ -239,7 +239,6 @@
                 <span>4.7/5</span>
               </span>
               <span class="pill category-pill" id="summaryCategory">Rail / Dedicated</span>
-              <span class="pill soft-pill">Sample data</span>
             </div>
           </div>
 
@@ -291,7 +290,6 @@
               <h2 id="comparisonTitle">Mode cost &amp; road rating comparison</h2>
               <p class="card-subtitle">Tap any mode to inspect its route, separate cost, and road rating.</p>
             </div>
-            <span class="pill soft-pill">Sample data</span>
           </div>
           <div class="comparison-grid" id="comparisonGrid" role="group" aria-label="Mode comparison"></div>
           <p class="mode-insight" id="modeInsight" aria-live="polite"></p>
@@ -315,7 +313,7 @@
               <p class="eyebrow">Explore</p>
               <h2 id="explorerTitle">Route map &amp; journey details</h2>
             </div>
-            <span class="pill soft-pill">Schematic map · Sample</span>
+            <span class="pill soft-pill">Schematic map</span>
           </div>
 
           <div class="tabs" role="tablist" aria-label="Route explorer">
@@ -435,7 +433,7 @@
                 <span>+</span>
                 <span>−</span>
               </div>
-              <span class="map-credit">Schematic map · Sample data</span>
+              <span class="map-credit">Schematic map</span>
             </div>
 
             <div class="map-stops" id="mapStops"></div>

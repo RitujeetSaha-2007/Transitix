@@ -593,20 +593,10 @@
     const reportCount = list.filter((alert) => alert && alert.userReport === true && alert.verified !== false).length;
     const postedCount = list.length - sampleCount - reportCount;
 
-    if (sampleCount === list.length) {
-      return `${list.length} sample alert${list.length === 1 ? '' : 's'}`;
-    }
     if (reportCount === list.length) {
       return `${reportCount} verified report${reportCount === 1 ? '' : 's'}`;
     }
-    if (postedCount === list.length) {
-      return `${list.length} alert${list.length === 1 ? '' : 's'}`;
-    }
-    const parts = [];
-    if (sampleCount) parts.push(`${sampleCount} sample`);
-    if (reportCount) parts.push(`${reportCount} verified`);
-    if (postedCount) parts.push(`${postedCount} posted`);
-    return `${list.length} alerts · ${parts.join(', ')}`;
+    return `${list.length} active alert${list.length === 1 ? '' : 's'}`;
   }
 
   function renderAlerts(alerts) {
@@ -637,17 +627,15 @@
       const severityPill = severityLabel
         ? `<span class="pill severity-pill">${esc(severityLabel)}</span>`
         : '';
-      const samplePill = alert.sample
-        ? '<span class="pill sample-pill">Sample data</span>'
-        : '';
+      const samplePill = '';
       const reportPill = isVerifiedReport
-        ? `<span class="pill report-pill">${icon('check', 11)}Verified report</span>`
+        ? `<span class="pill report-pill">${icon('check', 11)}Verified</span>`
         : '';
-      const impactText = isVerifiedReport
-        ? `Verified by admin · ${relativeReportTime(alert.publishedAt || alert.createdAt)}`
-        : (alert.impact || '');
-      const impact = impactText
-        ? `<p class="alert-impact">${icon('info', 12)}<span>${esc(impactText)}</span></p>`
+      const adviceText = isVerifiedReport
+        ? `${alert.message ? alert.message + ' · ' : ''}Verified ${relativeReportTime(alert.publishedAt || alert.createdAt)}`
+        : (alert.impact || alert.message || '');
+      const advice = adviceText
+        ? `<p class="alert-impact">${icon('info', 12)}<span>${esc(adviceText)}</span></p>`
         : '';
       const reportAttrs = isVerifiedReport
         ? ` data-user-report="true" data-report-id="${esc(alert.id || '')}"`
@@ -664,8 +652,7 @@
               </div>
               <div class="alert-badges">${reportPill}${samplePill}${severityPill}</div>
             </div>
-            ${alert.message ? `<p class="alert-message">${esc(alert.message)}</p>` : ''}
-            ${impact}
+            ${advice}
           </div>
         </article>`;
     }).join('');
@@ -884,7 +871,9 @@
     els.weatherFeels.textContent = `${num(weather.feelsLikeC)}°C`;
     els.weatherHumidity.textContent = `Humidity ${num(weather.humidityPercent)}%`;
     els.weatherNote.textContent = weather.note || '';
-    els.weatherSample.classList.toggle('hidden', !weather.sample);
+    if (els.weatherSample) {
+      els.weatherSample.classList.toggle('hidden', !weather.sample);
+    }
     els.weatherNote.classList.toggle('hidden', !weather.note);
   }
 
@@ -1319,12 +1308,14 @@
         }))
       : (baseData.journey && baseData.journey.legs) || [];
 
-    const legBreakdown = mappedLegs
-      .map((l) => `${l.modeLabel || l.mode} ${formatRupees(l.costInr)}`)
-      .join(' + ');
-    const description = alt.note
-      ? `${legBreakdown ? legBreakdown + ' · ' : ''}${alt.note}`
-      : (baseData.journey && baseData.journey.description) || '';
+    const isLocal = m.includes('toto') || m.includes('rickshaw');
+    const description = isFerry
+      ? 'Delay advisory: allow +3 to 5 mins at ferry ghat boarding.'
+      : isLocal
+        ? 'Delay advisory: allow +6 to 9 mins on flooded feeder lanes.'
+        : isSurface
+          ? 'Delay advisory: allow +5 to 8 mins near waterlogged stretches.'
+          : 'No road delay: Metro bypasses surface waterlogging.';
 
     const updatedComparison = Array.isArray(baseData.comparison)
       ? baseData.comparison.map((item, idx) => {
@@ -1359,7 +1350,11 @@
         legs: mappedLegs
       },
       comparison: updatedComparison,
-      alerts: updatedAlerts
+      alerts: updatedAlerts,
+      map: baseData.map ? {
+        ...baseData.map,
+        routeTitle: `Route map · ${alt.name}`
+      } : baseData.map
     };
   }
 
