@@ -1108,25 +1108,191 @@
     };
   }
 
-  function getModeImpact(alert, modeLabel) {
+  function buildModeAlerts(baseAlerts, modeLabel, fromName, toName) {
+    const verifiedReports = (Array.isArray(baseAlerts) ? baseAlerts : []).filter((a) => a && a.userReport === true);
     const m = String(modeLabel || '').toLowerCase();
-    const type = String((alert && alert.type) || '').toLowerCase();
+    const origin = fromName || 'Origin';
+    const dest = toName || 'Destination';
     const isFerry = m.includes('ferry');
-    const isSurface = !isFerry && (m.includes('auto') || m.includes('bus') || m.includes('toto') || m.includes('rickshaw'));
+    const isLocal = m.includes('toto') || m.includes('rickshaw');
+    const isSurface = !isFerry && (isLocal || m.includes('auto') || m.includes('bus') || m.includes('suburban'));
 
+    let generated = [];
     if (isFerry) {
-      if (type.includes('pothole')) {
-        return 'River crossing avoids road potholes; use caution on footpath approaches to the ghat.';
-      }
-      return 'Hooghly river crossing bypasses street waterlogging; watch for monsoon tide or wind advisories near ghats.';
+      generated = [
+        {
+          type: 'ferry',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Hooghly tide & crosswind advisory',
+          location: `${origin} Ferry Ghat`,
+          message: 'Moderate river current during monsoon high tide; ferry crossings remain operational.',
+          impact: 'Allow +3 to 5 mins at boarding jetty; river route bypasses street traffic.'
+        },
+        {
+          type: 'congestion',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Jetty boarding queue',
+          location: 'Jetty 2 · Riverfront terminal',
+          message: 'Steady commuter queue for the next vessel departure.',
+          impact: 'Vessels depart every 10–12 mins; keep exact change ready.'
+        },
+        {
+          type: 'waterlogging',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Connecting bus corridor slowdown',
+          location: `Approach toward ${dest}`,
+          message: 'Shallow surface water on the post-ferry road stretch.',
+          impact: 'Only affects the connecting bus segment after disembarking.'
+        },
+        {
+          type: 'potholes',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Wet ghat ramp & footpath',
+          location: 'Ghat landing steps',
+          message: 'Slippery gangway planks reported after passing showers.',
+          impact: 'Use handrails on the riverfront exit ramp.'
+        }
+      ];
+    } else if (isLocal) {
+      generated = [
+        {
+          type: 'waterlogging',
+          severity: 'high',
+          severityLabel: 'High',
+          sample: true,
+          title: 'Ankle-deep water on feeder lane',
+          location: `${origin} → ${dest} inner stretch`,
+          message: 'Low-clearance Toto and cycle rickshaws slow down near clogged drains.',
+          impact: 'Expect +6 to 9 mins delay or slight rerouting via parallel lane.'
+        },
+        {
+          type: 'congestion',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Shared auto stand bottleneck',
+          location: `${dest} main crossing`,
+          message: 'Peak-hour boarding queue at the shared auto turnaround.',
+          impact: 'Wait time ~3–5 mins during evening rush.'
+        },
+        {
+          type: 'potholes',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Uneven tarmac & kerb puddles',
+          location: 'Feeder road near market junction',
+          message: 'Potholes slow down three-wheelers and cycle rickshaws.',
+          impact: 'Bumpy ride on last-mile stretch; allow extra buffer time.'
+        },
+        {
+          type: 'diversion',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Local market lane restriction',
+          location: `Near ${dest} approach`,
+          message: 'Narrow street traffic slows cycle rickshaws during peak shopping hours.',
+          impact: 'Door-to-door access remains open.'
+        }
+      ];
+    } else if (isSurface) {
+      generated = [
+        {
+          type: 'waterlogging',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Surface waterlogging on main corridor',
+          location: `Esplanade / ${dest} approach`,
+          message: 'Slow road traffic and shallow surface water along bus and auto lanes.',
+          impact: 'Surface road mode selected: allow +5 to 8 mins near waterlogged stretches.'
+        },
+        {
+          type: 'congestion',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Signal & bus bay congestion',
+          location: `${origin} → ${dest} junction`,
+          message: 'Multiple bus routes merging at key signalized intersections.',
+          impact: 'Expect 2–3 signal cycles during peak hours.'
+        },
+        {
+          type: 'potholes',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Worn asphalt & pothole patch',
+          location: `${dest} approach`,
+          message: 'Minor potholes reported near curb bus stops and final walking stretch.',
+          impact: 'Watch your step when alighting from bus or auto.'
+        },
+        {
+          type: 'diversion',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Suburban concourse rush',
+          location: `${origin} station exit`,
+          message: 'Heavy footfall at suburban rail exit gates toward bus/auto stands.',
+          impact: 'Follow overhead signage toward main bus bay.'
+        }
+      ];
+    } else {
+      generated = [
+        {
+          type: 'waterlogging',
+          severity: 'low',
+          severityLabel: 'Bypassed',
+          sample: true,
+          title: 'Surface waterlogging bypassed',
+          location: 'Esplanade & central road corridor',
+          message: 'Road traffic is slowed by surface water, while underground Metro runs unobstructed.',
+          impact: 'Your metro route bypasses surface waterlogging and road traffic.'
+        },
+        {
+          type: 'congestion',
+          severity: 'medium',
+          severityLabel: 'Medium',
+          sample: true,
+          title: 'Interchange concourse crowd',
+          location: 'Esplanade Metro interchange',
+          message: 'Moderate commuter volume transferring between Green and Blue Line platforms.',
+          impact: 'Allow +2 mins for platform transfer.'
+        },
+        {
+          type: 'potholes',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Station exit footpath puddles',
+          location: `${dest} Metro Gate 2`,
+          message: 'Minor potholes reported on the final walking stretch outside the station.',
+          impact: 'Use the lit covered footpath near Gate 2.'
+        },
+        {
+          type: 'diversion',
+          severity: 'low',
+          severityLabel: 'Low',
+          sample: true,
+          title: 'Escalator maintenance at exit',
+          location: `${dest} concourse`,
+          message: 'Upward escalator undergoing routine inspection; stairs and lift operational.',
+          impact: 'Use adjacent staircase or lift.'
+        }
+      ];
     }
-    if (isSurface) {
-      if (type.includes('pothole')) {
-        return 'Surface road mode selected: expect slower speeds on pothole-affected stretches.';
-      }
-      return 'Surface road mode selected: allow +5 to 8 mins near waterlogged stretches.';
-    }
-    return 'Your metro route bypasses surface waterlogging and road traffic.';
+
+    return [...verifiedReports, ...generated];
   }
 
   function buildDataForAlternative(baseData, altIndex) {
@@ -1174,9 +1340,9 @@
         })
       : baseData.comparison;
 
-    const updatedAlerts = Array.isArray(baseData.alerts)
-      ? baseData.alerts.map((a) => (a.userReport ? a : { ...a, impact: getModeImpact(a, alt.name) }))
-      : [];
+    const fromName = baseData.journey && baseData.journey.from && baseData.journey.from.name;
+    const toName = baseData.journey && baseData.journey.to && baseData.journey.to.name;
+    const updatedAlerts = buildModeAlerts(baseData.alerts, alt.name, fromName, toName);
 
     return {
       ...baseData,
