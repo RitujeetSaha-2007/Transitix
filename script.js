@@ -1220,21 +1220,19 @@
   }
 
   function renderJourney(rawData) {
-    const data = applySmartReroute(rawData);
+    const rawAlts = Array.isArray(rawData.alternatives) ? rawData.alternatives : [];
+    const sortedAlts = [...rawAlts].sort((a, b) => {
+      const ca = Number.isFinite(Number(a.costInr)) ? Number(a.costInr) : Infinity;
+      const cb = Number.isFinite(Number(b.costInr)) ? Number(b.costInr) : Infinity;
+      return ca - cb;
+    });
+    const data = applySmartReroute({ ...rawData, alternatives: sortedAlts });
     state.baseJourneyData = data;
     const alts = Array.isArray(data.alternatives) ? data.alternatives : [];
 
     renderOptions(alts);
 
-    let cheapestIdx = 0;
-    let minCost = Infinity;
-    alts.forEach((alt, idx) => {
-      const c = Number(alt.costInr);
-      if (Number.isFinite(c) && c < minCost) {
-        minCost = c;
-        cheapestIdx = idx;
-      }
-    });
+    const cheapestIdx = 0;
 
     const comboSelect = document.getElementById('modeComboSelect');
     if (comboSelect && alts.length) {
