@@ -1695,6 +1695,28 @@
 
       const summaryCost = document.querySelector('#summaryCost, .summary-cost, .summary-fare');
       if (summaryCost && costMatch) summaryCost.textContent = `₹${costMatch[1]} est.`;
+
+      // Update AT A GLANCE -> Combined card
+      const combinedCompare = document.querySelector('.compare-card');
+      if (combinedCompare) {
+        const compCost = combinedCompare.querySelector('.compare-cost, strong, .cost');
+        const compTime = combinedCompare.querySelector('.compare-time, .duration');
+        const compSub = combinedCompare.querySelector('.compare-sub, .compare-label, p');
+        if (compCost && costMatch) compCost.textContent = `₹${costMatch[1]}`;
+        if (compTime && minMatch) compTime.textContent = `${minMatch[1]} min`;
+        if (compSub && titleEl) compSub.textContent = titleEl.textContent.trim();
+      }
+
+      // Update Disruption alerts advisory based on selected mode (metro vs surface road)
+      const modeName = titleEl ? titleEl.textContent.toLowerCase() : '';
+      const isSurface = modeName.includes('auto') || modeName.includes('bus') || modeName.includes('toto') || modeName.includes('rickshaw') || modeName.includes('ferry');
+      document.querySelectorAll('.alert-card .alert-note, .alert-card .alert-impact').forEach((noteEl) => {
+        if (isSurface) {
+          noteEl.textContent = 'Surface road mode selected: allow +5 to 8 mins near waterlogged or pothole stretches.';
+        } else {
+          noteEl.textContent = 'Your metro route bypasses this delay';
+        }
+      });
     }
 
     if (prevValue !== 'cheapest' && parsed[Number(prevValue)]) {
