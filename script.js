@@ -1680,12 +1680,31 @@
       comboSelect.appendChild(opt);
     });
 
+    function syncSummaryFromCard(card) {
+      if (!card) return;
+      const titleEl = card.querySelector('h3, .option-title, strong');
+      const cardText = card.textContent || '';
+      const minMatch = cardText.match(/(\d+)\s*min/i);
+      const costMatch = cardText.match(/₹\s*(\d+)/);
+
+      const summaryTitle = document.querySelector('#summaryCard h2, .summary-card h2, .summary-title');
+      if (summaryTitle && titleEl) summaryTitle.textContent = titleEl.textContent.trim();
+
+      const summaryMin = document.querySelector('#summaryDuration, .summary-duration, .summary-time-value');
+      if (summaryMin && minMatch) summaryMin.textContent = minMatch[1];
+
+      const summaryCost = document.querySelector('#summaryCost, .summary-cost, .summary-fare');
+      if (summaryCost && costMatch) summaryCost.textContent = `₹${costMatch[1]} est.`;
+    }
+
     if (prevValue !== 'cheapest' && parsed[Number(prevValue)]) {
       comboSelect.value = prevValue;
       parsed[Number(prevValue)].card.click();
+      syncSummaryFromCard(parsed[Number(prevValue)].card);
     } else {
       comboSelect.value = 'cheapest';
       parsed[cheapestIdx].card.click();
+      syncSummaryFromCard(parsed[cheapestIdx].card);
     }
   }
 
