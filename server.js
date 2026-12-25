@@ -1430,7 +1430,7 @@ function serveStatic(req, res, url) {
 
 /* ---------- HTTP server ---------- */
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
   let url;
   try {
     url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -1501,7 +1501,9 @@ const server = http.createServer((req, res) => {
   }
 
   serveStatic(req, res, url);
-});
+}
+
+const server = http.createServer(handleRequest);
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
@@ -1512,19 +1514,23 @@ server.on('error', (error) => {
   process.exitCode = 1;
 });
 
-server.listen(PORT, () => {
-  const saved = loadStore();
-  console.log(`TRANSITX running at http://localhost:${PORT}`);
-  console.log(`App entry:    http://localhost:${PORT}/  (splash → welcome → role selection)`);
-  console.log(`User portal:  http://localhost:${PORT}/user`);
-  console.log(`Admin portal: http://localhost:${PORT}/admin`);
-  console.log(`API endpoint: http://localhost:${PORT}/journeys/demo-journey`);
-  console.log(`Prepared journeys: ${Object.keys(DEMO_DATA.corridors).length} across ${Object.keys(DEMO_DATA.places).length} locations`);
-  console.log(`Store: ${saved.alerts.length} published alerts, ${saved.reports.length} reports (${STORE_FILE})`);
-  console.log(`Admin login: ${ADMIN_USERNAME} / ${ADMIN_PASSWORD} (demo defaults; override with ADMIN_USERNAME and ADMIN_PASSWORD)`);
-  if (DEMO_MODE) {
-    console.log('Demo mode: ON — admin login accepts any credentials (temporary development bypass)');
-  } else {
-    console.log('Demo mode: OFF — admin login requires valid credentials');
-  }
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    const saved = loadStore();
+    console.log(`TRANSITX running at http://localhost:${PORT}`);
+    console.log(`App entry:    http://localhost:${PORT}/  (splash → welcome → role selection)`);
+    console.log(`User portal:  http://localhost:${PORT}/user`);
+    console.log(`Admin portal: http://localhost:${PORT}/admin`);
+    console.log(`API endpoint: http://localhost:${PORT}/journeys/demo-journey`);
+    console.log(`Prepared journeys: ${Object.keys(DEMO_DATA.corridors).length} across ${Object.keys(DEMO_DATA.places).length} locations`);
+    console.log(`Store: ${saved.alerts.length} published alerts, ${saved.reports.length} reports (${STORE_FILE})`);
+    console.log(`Admin login: ${ADMIN_USERNAME} / ${ADMIN_PASSWORD} (demo defaults; override with ADMIN_USERNAME and ADMIN_PASSWORD)`);
+    if (DEMO_MODE) {
+      console.log('Demo mode: ON — admin login accepts any credentials (temporary development bypass)');
+    } else {
+      console.log('Demo mode: OFF — admin login requires valid credentials');
+    }
+  });
+}
+
+module.exports = handleRequest;
