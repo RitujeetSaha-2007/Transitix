@@ -59,27 +59,27 @@ const PUBLIC_PREFLIGHT_HEADERS = {
 /* ---------- Static allowlist ---------- */
 
 const STATIC_FILES = {
-  '/': 'splash.html',
-  '/splash.html': 'splash.html',
-  '/index.html': 'index.html',
-  '/user': 'index.html',
-  '/user/': 'index.html',
-  '/welcome': 'welcome.html',
-  '/welcome.html': 'welcome.html',
-  '/landing.html': 'landing.html',
-  '/landing': 'landing.html',
-  '/privacy': 'privacy.html',
-  '/privacy.html': 'privacy.html',
-  '/terms': 'terms.html',
-  '/terms.html': 'terms.html',
-  '/style.css': 'style.css',
-  '/script.js': 'script.js',
-  '/demo-data.js': 'demo-data.js',
-  '/admin': 'admin.html',
-  '/admin/': 'admin.html',
-  '/admin.html': 'admin.html',
-  '/admin.css': 'admin.css',
-  '/admin.js': 'admin.js'
+  '/': path.join(__dirname, 'splash.html'),
+  '/splash.html': path.join(__dirname, 'splash.html'),
+  '/index.html': path.join(__dirname, 'index.html'),
+  '/user': path.join(__dirname, 'index.html'),
+  '/user/': path.join(__dirname, 'index.html'),
+  '/welcome': path.join(__dirname, 'welcome.html'),
+  '/welcome.html': path.join(__dirname, 'welcome.html'),
+  '/landing.html': path.join(__dirname, 'landing.html'),
+  '/landing': path.join(__dirname, 'landing.html'),
+  '/privacy': path.join(__dirname, 'privacy.html'),
+  '/privacy.html': path.join(__dirname, 'privacy.html'),
+  '/terms': path.join(__dirname, 'terms.html'),
+  '/terms.html': path.join(__dirname, 'terms.html'),
+  '/style.css': path.join(__dirname, 'style.css'),
+  '/script.js': path.join(__dirname, 'script.js'),
+  '/demo-data.js': path.join(__dirname, 'demo-data.js'),
+  '/admin': path.join(__dirname, 'admin.html'),
+  '/admin/': path.join(__dirname, 'admin.html'),
+  '/admin.html': path.join(__dirname, 'admin.html'),
+  '/admin.css': path.join(__dirname, 'admin.css'),
+  '/admin.js': path.join(__dirname, 'admin.js')
 };
 
 /* ---------- Domain tables ---------- */
@@ -1391,14 +1391,13 @@ function serveStatic(req, res, url) {
     return;
   }
 
-  const fileName = STATIC_FILES[pathname];
-  if (!fileName) {
+  const mappedPath = STATIC_FILES[pathname];
+  if (!mappedPath) {
     sendText(res, 404, 'Not found');
     return;
   }
 
-  const rootPath = path.join(ROOT, fileName);
-  const filePath = fs.existsSync(rootPath) ? rootPath : path.join(process.cwd(), fileName);
+  const filePath = fs.existsSync(mappedPath) ? mappedPath : path.join(process.cwd(), path.basename(mappedPath));
   fs.stat(filePath, (statError, stats) => {
     if (statError || !stats.isFile()) {
       sendText(res, 404, 'Not found');
