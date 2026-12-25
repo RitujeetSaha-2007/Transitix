@@ -486,6 +486,7 @@
 
 .admin-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   margin: 18px 0 14px;
@@ -493,9 +494,6 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fbf8f4;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .admin-tabs::-webkit-scrollbar {
@@ -658,8 +656,16 @@
 }
 
 .admin-select .select-chevron {
+  position: absolute;
   right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
   color: var(--muted);
+}
+
+.admin-select select::-ms-expand {
+  display: none;
 }
 
 /* Dialog selects use larger touch-friendly sizing */

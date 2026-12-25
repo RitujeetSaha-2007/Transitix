@@ -1228,6 +1228,10 @@
       </article>`;
   }
 
+  function decorateGenericItem(item) {
+    return item && typeof item === 'object' ? { ...item } : {};
+  }
+
   function renderBuses() {
     const all = (state.data.buses || []).map(decorateGenericItem);
     const list = all;
