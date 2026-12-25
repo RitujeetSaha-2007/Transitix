@@ -1648,41 +1648,44 @@
     const cards = Array.from(document.querySelectorAll('.option-card'));
     if (!cards.length) return;
 
-    let cheapestCard = cards[0];
+    const prevValue = comboSelect.value || 'cheapest';
+    let cheapestIdx = 0;
     let minCost = Infinity;
 
-    cards.forEach((card) => {
+    const parsed = cards.map((card, idx) => {
       const text = card.textContent || '';
       const match = text.match(/₹\s*(\d+)/);
       const cost = match ? parseInt(match[1], 10) : Infinity;
+      const titleEl = card.querySelector('h3, .option-title, strong');
+      const label = titleEl ? titleEl.textContent.trim() : `Option ${idx + 1}`;
       if (cost < minCost) {
         minCost = cost;
-        cheapestCard = card;
+        cheapestIdx = idx;
       }
+      return { idx, label, cost, card };
     });
 
-    const cheapestOpt = comboSelect.querySelector('option[value="cheapest"]');
-    if (cheapestOpt && minCost < Infinity) {
-      const titleEl = cheapestCard.querySelector('h3, .option-title, strong');
-      const label = titleEl ? titleEl.textContent.trim() : 'Best value';
-      cheapestOpt.textContent = `Cheapest: ${label} (₹${minCost})`;
-    }
+    comboSelect.innerHTML = '';
+    const cheapestOpt = document.createElement('option');
+    cheapestOpt.value = 'cheapest';
+    cheapestOpt.textContent = minCost < Infinity
+      ? `Cheapest: ${parsed[cheapestIdx].label} (₹${minCost})`
+      : `Cheapest: ${parsed[cheapestIdx].label}`;
+    comboSelect.appendChild(cheapestOpt);
 
-    const choice = comboSelect.value;
-    if (choice === 'cheapest') {
-      cheapestCard.click();
+    parsed.forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = String(item.idx);
+      opt.textContent = item.cost < Infinity ? `${item.label} (₹${item.cost})` : item.label;
+      comboSelect.appendChild(opt);
+    });
+
+    if (prevValue !== 'cheapest' && parsed[Number(prevValue)]) {
+      comboSelect.value = prevValue;
+      parsed[Number(prevValue)].card.click();
     } else {
-      const matchCard = cards.find((c) => {
-        const t = (c.textContent || '').toLowerCase();
-        if (choice === 'local') return t.includes('toto') || t.includes('rickshaw');
-        if (choice === 'auto+bus') return t.includes('auto') || t.includes('bus');
-        if (choice === 'auto+metro') return t.includes('auto') && t.includes('metro');
-        if (choice === 'bus+metro') return t.includes('bus') && t.includes('metro');
-        if (choice === 'ferry+bus') return t.includes('ferry');
-        if (choice === 'metro') return t.includes('metro');
-        return false;
-      });
-      if (matchCard) matchCard.click();
+      comboSelect.value = 'cheapest';
+      parsed[cheapestIdx].card.click();
     }
   }
 
