@@ -3179,3 +3179,45 @@ svg {
   margin-left: 6px;
   vertical-align: middle;
 }
+
+/* Dark / Light Theme */
+[data-theme="dark"] {
+  --bg: #141210;
+  --surface: #1e1b18;
+  --surface-warm: #26221e;
+  --ink: #f4efe8;
+  --ink-2: #d8cfc4;
+  --muted: #a89d90;
+  --muted-2: #8c8276;
+  --line: #322c26;
+  --line-strong: #463e35;
+
+  --accent-soft: #3a2319;
+  --accent-soft-2: #4a2c20;
+  --amber-soft: #382c16;
+  --sage-soft: #1b3127;
+  --blue-soft: #1b2c38;
+  --danger-soft: #3a1a18;
+  --danger-line: #6b2c28;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-warm);
+}
