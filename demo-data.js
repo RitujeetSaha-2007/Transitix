@@ -439,6 +439,11 @@
           oleg('bus', 'Bus / Auto', 12, 13, 'Bus / Auto'),
           oleg('walk', 'Walk', 4, 0)
         ], 'Passes Esplanade surface road — allow ~5 extra mins due to sample alert', 'warning'),
+        opt('Auto + Toto + Rickshaw (Local)', 3.5, 'sage', ['Door-to-door', 'Hyperlocal'], [
+          oleg('toto', 'Toto · E-Rickshaw', 7, 10, 'Toto'),
+          oleg('auto', 'Shared Auto', 12, 15, 'Shared Auto'),
+          oleg('rickshaw', 'Cycle Rickshaw', 6, 10, 'Cycle Rickshaw')
+        ], 'Hyperlocal last-mile connection using Toto, Shared Auto, and Cycle Rickshaw', 'positive'),
         opt('Hooghly Ferry + Bus', 3.6, 'blue', ['Scenic river crossing'], [
           oleg('walk', 'Walk', 5, 0),
           oleg('ferry', 'Ferry', 12, 7, 'Ferry'),
