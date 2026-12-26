@@ -1034,15 +1034,20 @@
     }
 
     const legs = data.journey.legs;
+    const destName = ((data.journey.to && data.journey.to.name) || '').toLowerCase();
     const targetIdx = legs.findIndex((l) => {
       const mode = String(l.mode || '').toLowerCase();
       const routeText = `${l.from || ''} ${l.to || ''} ${l.modeLabel || ''}`.toLowerCase();
-      return (mode === 'auto' || mode === 'bus') && routeText.includes('park street');
+      return (mode === 'auto' || mode === 'bus') && (routeText.includes('park street') || destName.includes('park street'));
     });
 
     if (targetIdx === -1) return data;
 
     const oldLeg = legs[targetIdx];
+    const origMinutes = Number(data.journey.totalMinutes) || legs.reduce((s, l) => s + (Number(l.durationMinutes) || 0), 0);
+    const origCost = data.journey.estimatedCostInr != null ? Number(data.journey.estimatedCostInr) : legs.reduce((s, l) => s + (Number(l.costInr) || 0), 0);
+    const origMode = data.journey.mode || 'Surface route';
+
     const metroLeg = {
       mode: 'metro',
       modeLabel: 'Metro · Maidan',
@@ -1071,8 +1076,8 @@
       ...legs.slice(targetIdx + 1)
     ];
 
-    const totalMinutes = newLegs.reduce((sum, l) => sum + (Number(l.durationMinutes) || 0), 0);
-    const totalCostInr = newLegs.reduce((sum, l) => sum + (Number(l.costInr) || 0), 0);
+    const totalMinutes = origMinutes + 4;
+    const newCost = newLegs.reduce((sum, l) => sum + (Number(l.costInr) || 0), 0);
 
     return {
       ...data,
@@ -1083,16 +1088,21 @@
           severity: 'medium',
           severityLabel: 'Smart Reroute',
           title: 'Rerouted via Maidan Metro due to Park Street waterlogging (+4 mins).',
-          message: 'High-severity waterlogging detected on Park Street. Automatically switched to flood-safe Maidan Metro + walking leg.'
+          location: 'Maidan Metro → Park Street',
+          impact: `Original (${origMode}): ${origMinutes} min · ₹${origCost}  →  Smart Reroute: ${totalMinutes} min · ₹${newCost}`
         },
         ...alerts
       ],
       journey: {
         ...data.journey,
+        mode: `${origMode} → Maidan Metro`,
+        category: 'Smart Reroute · Flood-Safe',
         legs: newLegs,
         totalMinutes,
-        totalCostInr,
-        roadRating: Math.max(Number(data.journey.roadRating) || 0, 4.5)
+        estimatedCostInr: newCost,
+        rating: Math.max(Number(data.journey.rating) || 0, 4.5),
+        description: `Smart Reroute active (+4 mins vs. ${origMinutes} min / ₹${origCost} original): switched to Maidan Metro to avoid Park Street waterlogging.`,
+        smartRerouted: true
       }
     };
   }
@@ -1359,7 +1369,7 @@
   }
 
   function applyAlternativeView(baseData, altIndex) {
-    const viewData = buildDataForAlternative(baseData, altIndex);
+    const viewData = applySmartReroute(buildDataForAlternative(baseData, altIndex));
     const journey = viewData.journey || {};
     const legs = Array.isArray(journey.legs) ? journey.legs : [];
 
@@ -1371,6 +1381,9 @@
       els.explorerCard.classList.remove('hidden');
       renderMap(viewData.map, journey);
       renderTimeline(legs);
+      if (typeof window.__updateLeafletRoute === 'function') {
+        window.__updateLeafletRoute(journey, viewData.alerts);
+      }
     } else {
       els.explorerCard.classList.add('hidden');
     }
@@ -1931,26 +1944,124 @@
     newtown: [22.5744, 88.4795],
     airport: [22.6547, 88.4467],
     dakshineswar: [22.6550, 88.3578],
-    jadavpur: [22.4989, 88.3714]
+    jadavpur: [22.4989, 88.3714],
+    maidan: [22.5499, 88.3490]
   };
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const mapStage = document.querySelector('.map-stage') || document.getElementById('mapView');
-    if (!mapStage || typeof L === 'undefined') return;
+  const MODE_COLORS = {
+    metro: '#2f5e7a',
+    train: '#4a5a75',
+    bus: '#c85f3b',
+    auto: '#d4962a',
+    toto: '#2f6e53',
+    rickshaw: '#6b5344',
+    ferry: '#256b7a',
+    walk: '#5f554c'
+  };
+
+  let map = null;
+  let routeLayer = null;
+
+  function ensureMap() {
+    if (map) return map;
+    const mapPanel = document.getElementById('mapPanel');
+    const mapFrame = mapPanel && mapPanel.querySelector('.map-frame');
+    if (!mapPanel || typeof L === 'undefined') return null;
 
     const leafletEl = document.createElement('div');
     leafletEl.id = 'kolkataLeafletMap';
-    leafletEl.style.cssText = 'width:100%;height:360px;border-radius:14px;margin-bottom:12px;z-index:1;';
-    mapStage.prepend(leafletEl);
+    leafletEl.style.cssText = 'width:100%;height:380px;border-radius:10px;border:1px solid var(--line);margin-bottom:14px;z-index:1;';
+    if (mapFrame) {
+      mapPanel.insertBefore(leafletEl, mapFrame);
+    } else {
+      mapPanel.appendChild(leafletEl);
+    }
 
-    const map = L.map('kolkataLeafletMap').setView([22.5726, 88.3639], 12);
+    map = L.map('kolkataLeafletMap').setView([22.5726, 88.3639], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(map);
 
-    Object.entries(HUB_COORDS).forEach(([id, coords]) => {
-      L.marker(coords).addTo(map).bindPopup(`<strong>${id.replace('-', ' ').toUpperCase()}</strong><br>Kolkata Transit Hub`);
+    routeLayer = L.layerGroup().addTo(map);
+    return map;
+  }
+
+  function updateRoute(journey, alerts) {
+    const m = ensureMap();
+    if (!m || !routeLayer) return;
+    routeLayer.clearLayers();
+
+    const fromId = (journey && journey.from && journey.from.id) || 'howrah';
+    const toId = (journey && journey.to && journey.to.id) || 'park-street';
+    const startPt = HUB_COORDS[fromId] || [22.5839, 88.3426];
+    const endPt = HUB_COORDS[toId] || [22.5551, 88.3517];
+    const legs = (journey && Array.isArray(journey.legs) && journey.legs.length) ? journey.legs : [{ mode: 'metro', modeLabel: 'Route' }];
+
+    const waypoints = [startPt];
+    const isRerouted = Boolean(journey && journey.smartRerouted);
+    if (legs.length > 1) {
+      for (let i = 1; i < legs.length; i++) {
+        const legLbl = `${legs[i].from || ''} ${legs[i].modeLabel || ''}`.toLowerCase();
+        if (isRerouted && legLbl.includes('maidan')) {
+          waypoints.push(HUB_COORDS.maidan);
+        } else {
+          const frac = i / legs.length;
+          const jitter = ((i % 2 === 0 ? 1 : -1) * 0.003);
+          waypoints.push([
+            startPt[0] + (endPt[0] - startPt[0]) * frac + jitter,
+            startPt[1] + (endPt[1] - startPt[1]) * frac - jitter
+          ]);
+        }
+      }
+    }
+    waypoints.push(endPt);
+
+    legs.forEach((leg, i) => {
+      const p1 = waypoints[i];
+      const p2 = waypoints[i + 1] || endPt;
+      const color = MODE_COLORS[String(leg.mode || '').toLowerCase()] || '#c85f3b';
+      const line = L.polyline([p1, p2], {
+        color,
+        weight: 6,
+        opacity: 0.92,
+        dashArray: leg.mode === 'walk' ? '6, 8' : null
+      }).addTo(routeLayer);
+      line.bindPopup(`<strong>${leg.modeLabel || leg.mode}</strong><br>${leg.durationMinutes || 0} min · ₹${leg.costInr || 0}`);
     });
+
+    L.circleMarker(startPt, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#2f6e53', fillOpacity: 1 })
+      .addTo(routeLayer)
+      .bindPopup(`<strong>Start:</strong> ${(journey.from && journey.from.name) || fromId}`);
+    L.circleMarker(endPt, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#c85f3b', fillOpacity: 1 })
+      .addTo(routeLayer)
+      .bindPopup(`<strong>Destination:</strong> ${(journey.to && journey.to.name) || toId}`);
+
+    if (Array.isArray(alerts)) {
+      alerts.some((a) => {
+        if (String(a.severity || '').toLowerCase() === 'high') {
+          L.circleMarker(HUB_COORDS['park-street'], { radius: 9, color: '#ffffff', weight: 2, fillColor: '#b82d27', fillOpacity: 0.95 })
+            .addTo(routeLayer)
+            .bindPopup(`<strong>Alert:</strong> ${a.title || 'Disruption'}`);
+          return true;
+        }
+        return false;
+      });
+    }
+
+    const bounds = L.latLngBounds(waypoints).pad(0.22);
+    m.fitBounds(bounds);
+    setTimeout(() => m.invalidateSize(), 80);
+  }
+
+  window.__updateLeafletRoute = updateRoute;
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => ensureMap(), 300);
+    const mapTab = document.getElementById('mapTab');
+    if (mapTab) {
+      mapTab.addEventListener('click', () => {
+        if (map) setTimeout(() => map.invalidateSize(), 80);
+      });
+    }
   });
 })();

@@ -1287,14 +1287,87 @@
   const CORRIDORS = {};
   const SUPPORTED_PAIRS = {};
 
+  function buildFallbackBlueprint(fromId, toId) {
+    const a = PLACES[fromId];
+    const b = PLACES[toId];
+    const dx = (b.map.x - a.map.x);
+    const dy = (b.map.y - a.map.y);
+    const distUnits = Math.hypot(dx, dy);
+    const km = Math.max(2.5, Math.round((distUnits / 42) * 10) / 10);
+    const baseMin = Math.max(14, Math.round(km * 3.8));
+    const midX = Math.round((a.map.x + b.map.x) / 2);
+    const midY = Math.round((a.map.y + b.map.y) / 2 - 18);
+
+    return {
+      pair: [fromId, toId],
+      mode: 'Metro + Toto / Auto',
+      category: 'Rail / Dedicated + Feeder',
+      rating: 4.5,
+      tags: ['Flood-resilient', 'Fastest corridor'],
+      blurb: `Direct rail and feeder auto/toto connection between ${a.short} and ${b.short}`,
+      footnote: 'Feeder autos and totos every 3–5 min · Metro avoids surface jams',
+      routeTitle: `Metro + Toto (${a.short} → ${b.short})`,
+      combinedInsight: `Using Metro or Suburban rail for the trunk leg and a Toto or Auto for the last mile saves time between ${a.short} and ${b.short}.`,
+      legs: [
+        leg('walk', 'Walk', a.name, `${a.short} Metro / Hub`, 4, 0, 'Main gate', 'Concourse',
+          `Walk from ${a.name} to the nearest transit boarding point.`,
+          `Walk from the boarding point back to ${a.name}.`),
+        leg('metro', 'Metro · Corridor', `${a.short} Metro`, 'Central Interchange', Math.max(8, Math.round(baseMin * 0.48)), 15, 'Platform 1', 'Interchange',
+          `Board the Metro toward Central Interchange.`,
+          `Board the return Metro toward ${a.short}.`, { line: 'Metro Line', short: 'Metro' }),
+        leg('toto', 'Toto · E-Rickshaw', 'Central Interchange', b.name, Math.max(6, Math.round(baseMin * 0.32)), 10, 'Stand B', b.short,
+          `Take a shared Toto e-rickshaw from the station stand directly to ${b.name}.`,
+          `Take a shared Toto e-rickshaw from ${b.name} back to the station stand.`, { line: 'Toto feeder', short: 'Toto' }),
+        leg('walk', 'Walk', `${b.short} Drop`, b.name, 3, 0, 'Corner', 'Entrance',
+          `Short 3-minute walk to ${b.name}.`,
+          `Short 3-minute walk to the Toto stand.`)
+      ],
+      alternatives: [
+        opt('Metro + Toto (Feeder)', 4.5, 'amber', ['Avoids waterlogging', 'Smooth last mile'], [
+          oleg('walk', 'Walk', 4, 0),
+          oleg('metro', 'Metro · Corridor', Math.max(8, Math.round(baseMin * 0.48)), 15, 'Metro'),
+          oleg('toto', 'Toto · E-Rickshaw', Math.max(6, Math.round(baseMin * 0.32)), 10, 'Toto'),
+          oleg('walk', 'Walk', 3, 0)
+        ], 'Dedicated rail corridor plus quick e-rickshaw feeder', 'positive'),
+        opt('Bus + Shared Auto', 3.4, 'sage', ['Lowest fare'], [
+          oleg('walk', 'Walk', 4, 0),
+          oleg('bus', 'Bus · Direct', Math.round(baseMin * 0.85), 12, 'Bus'),
+          oleg('auto', 'Shared Auto', 7, 10, 'Auto')
+        ], 'Passes main arterial roads — allow +5 to 8 mins in showers', 'warning'),
+        opt('Auto + Toto + Rickshaw (Local)', 3.6, 'blue', ['Door-to-door'], [
+          oleg('auto', 'Shared Auto', Math.round(baseMin * 0.65), 15, 'Auto'),
+          oleg('toto', 'Toto · E-Rickshaw', 8, 10, 'Toto'),
+          oleg('rickshaw', 'Cycle Rickshaw', 5, 10, 'Rickshaw')
+        ], 'Hyperlocal multi-hop connection through neighborhood streets', 'positive')
+      ],
+      compare: {
+        car: { cost: Math.round(km * 28 + 45), min: Math.round(baseMin * 1.15), rating: 3.1, insight: `Direct cab takes ~${Math.round(baseMin * 1.15)} min depending on junction traffic.` },
+        bike: { cost: Math.round(km * 5 + 4), min: Math.round(baseMin * 0.85), rating: 3.4, insight: 'Two-wheeler weaves past slow junctions; watch for wet tarmac.' },
+        walk: { km: km, min: Math.round(km * 13), rating: 3.2, insight: 'Viable only for short segments; footpaths vary along main roads.' }
+      },
+      alerts: [
+        alert('waterlogging', `${b.short} approach`, `Shallow surface water reported near ${b.short}. Metro bypasses surface congestion.`, 'medium', 'Metro avoids surface road delay'),
+        alert('potholes', `${a.short} feeder stretch`, `Minor uneven patches near ${a.short} stand. Allow 2–3 mins buffer.`, 'low', 'Minor slowdown for autos and totos')
+      ],
+      map: {
+        path: `M ${a.map.x} ${a.map.y} Q ${midX} ${midY} ${b.map.x} ${b.map.y}`,
+        startDy: a.labelDy || -16,
+        endDy: b.labelDy || -16,
+        via: [{ x: midX, y: midY, label: 'Interchange', labelDy: 24, revDy: 24 }]
+      }
+    };
+  }
+
   PLACE_ORDER.forEach(function (fromId) {
     PLACE_ORDER.forEach(function (toId) {
       if (fromId === toId) return;
-      const blueprint = BLUEPRINTS.find(function (item) {
+      let blueprint = BLUEPRINTS.find(function (item) {
         return (item.pair[0] === fromId && item.pair[1] === toId) ||
           (item.pair[0] === toId && item.pair[1] === fromId);
       });
-      if (!blueprint) return;
+      if (!blueprint) {
+        blueprint = buildFallbackBlueprint(fromId, toId);
+      }
       const corridorId = fromId + '-' + toId;
       CORRIDORS[corridorId] = buildCorridor(fromId, toId, blueprint);
       SUPPORTED_PAIRS[fromId + '|' + toId] = corridorId;

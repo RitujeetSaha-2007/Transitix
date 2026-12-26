@@ -3352,6 +3352,13 @@ svg {
   border-color: var(--danger-line);
 }
 
+[data-theme="dark"] .alert-card[data-user-report="true"],
+[data-theme="dark"] .alert-card[data-severity="low"] {
+  background: var(--surface-warm);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
 [data-theme="dark"] .alert-card[data-user-report="true"] {
   background: var(--sage-soft);
   border-color: var(--sage);
@@ -3365,6 +3372,20 @@ svg {
 [data-theme="dark"] .alert-card[data-severity="high"] .alert-icon {
   background: var(--danger-soft);
   color: var(--danger-deep);
+}
+
+[data-theme="dark"] .alert-card[data-user-report="true"] .alert-title,
+[data-theme="dark"] .alert-card[data-severity="low"] .alert-title,
+[data-theme="dark"] .alert-card[data-severity="medium"] .alert-title,
+[data-theme="dark"] .alert-card[data-severity="high"] .alert-title {
+  color: #f5efe7;
+}
+
+[data-theme="dark"] .alert-card[data-user-report="true"] .alert-location,
+[data-theme="dark"] .alert-card[data-user-report="true"] .alert-impact,
+[data-theme="dark"] .alert-card[data-severity="low"] .alert-location,
+[data-theme="dark"] .alert-card[data-severity="low"] .alert-impact {
+  color: #ded5ca;
 }
 
 [data-theme="dark"] .alert-card[data-user-report="true"] .alert-icon {
